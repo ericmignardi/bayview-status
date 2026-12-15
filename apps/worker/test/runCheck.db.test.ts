@@ -2,6 +2,7 @@ import { encryptSecret, type CheckOutcome, type MonitorCheckInput } from '@bayvi
 import { EVENTS_CHANNEL, workerEventSchema, type WorkerEvent } from '@bayview/shared';
 import pg from 'pg';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AlertRequest } from '@bayview/db';
 import { runCheck, type RunCheckDeps } from '../src/runCheck.js';
 import {
   TEST_DATABASE_URL,
@@ -81,7 +82,7 @@ describe('runCheck', () => {
     expect(after.lastStatusChangeAt).toEqual(events[1]?.at);
   });
 
-  it('publishes check.result and monitor.status over NOTIFY', async () => {
+  it('publishes check.result, monitor.status and incident.changed over NOTIFY', async () => {
     const listener = new pg.Client({ connectionString: TEST_DATABASE_URL });
     await listener.connect();
     const received: WorkerEvent[] = [];
@@ -94,7 +95,7 @@ describe('runCheck', () => {
     try {
       const monitor = await createMonitor(prisma, { failureThreshold: 1 });
       await runCheck(monitor, depsReturning(false));
-      await vi.waitFor(() => expect(received).toHaveLength(2));
+      await vi.waitFor(() => expect(received).toHaveLength(3));
       expect(received[0]).toMatchObject({ type: 'check.result', monitorId: monitor.id, ok: false });
       expect(received[1]).toMatchObject({
         type: 'monitor.status',
@@ -102,6 +103,8 @@ describe('runCheck', () => {
         from: 'PENDING',
         to: 'DOWN',
       });
+      const incident = await prisma.incident.findFirstOrThrow();
+      expect(received[2]).toEqual({ type: 'incident.changed', incidentId: incident.id });
     } finally {
       await listener.end();
     }
@@ -158,5 +161,65 @@ describe('runCheck', () => {
       ok: false,
       message: 'Connection refused (ECONNREFUSED)',
     });
+  });
+});
+
+describe('runCheck → incidents (PLAN Phase 4)', () => {
+  /** Deps with a fake dispatcher that records the alerts it was given. */
+  function withDispatcher(...results: boolean[]) {
+    const send = vi.fn<(alerts: readonly AlertRequest[]) => void>();
+    return { deps: { ...depsReturning(...results), dispatcher: { send } }, send };
+  }
+
+  it('opens an AUTO incident when the service goes down, and alerts after commit', async () => {
+    const monitor = await createMonitor(prisma, { status: 'UP' });
+    const { deps, send } = withDispatcher(false, false);
+    await runCheck(monitor, deps);
+    expect(await prisma.incident.count()).toBe(0); // one failure isn't enough
+    expect(send).not.toHaveBeenCalled();
+
+    const result = await runCheck(monitor, deps);
+    const incident = await prisma.incident.findFirstOrThrow({ include: { updates: true } });
+    expect(incident).toMatchObject({
+      title: 'Test service outage',
+      status: 'INVESTIGATING',
+      source: 'AUTO',
+      impact: 'MAJOR',
+    });
+    expect(incident.updates.find((u) => !u.isPublic)?.message).toBe(
+      'Automated: Test monitor failing: Connection refused (ECONNREFUSED)',
+    );
+    expect(result).toMatchObject({ incidents: [{ incidentId: incident.id, action: 'opened' }] });
+    expect(send).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({ incidentId: incident.id, event: 'OPENED' }),
+    ]);
+  });
+
+  it('moves the incident to MONITORING on recovery and back to INVESTIGATING on re-failure', async () => {
+    const monitor = await createMonitor(prisma, {
+      status: 'UP',
+      failureThreshold: 1,
+      recoveryThreshold: 1,
+    });
+    const { deps, send } = withDispatcher(false, true, false);
+    const statuses: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      await runCheck(monitor, deps);
+      statuses.push((await prisma.incident.findFirstOrThrow()).status);
+    }
+    expect(statuses).toEqual(['INVESTIGATING', 'MONITORING', 'INVESTIGATING']);
+    expect(await prisma.incident.count()).toBe(1);
+    expect(send.mock.calls.map(([alerts]) => alerts.map((a) => `${a.event}:${a.status}`))).toEqual([
+      ['OPENED:INVESTIGATING'],
+      ['UPDATED:MONITORING'],
+      ['UPDATED:INVESTIGATING'],
+    ]);
+  });
+
+  it("doesn't touch incidents when the status doesn't change", async () => {
+    const monitor = await createMonitor(prisma, { status: 'UP' });
+    const { deps, send } = withDispatcher(true);
+    expect(await runCheck(monitor, deps)).toMatchObject({ changed: false, incidents: [] });
+    expect(send).not.toHaveBeenCalled();
   });
 });

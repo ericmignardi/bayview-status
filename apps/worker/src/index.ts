@@ -1,5 +1,5 @@
 import { parseEncryptionKey } from '@bayview/core';
-import { createPrismaClient } from '@bayview/db';
+import { createDispatcher, createPrismaClient } from '@bayview/db';
 import { parseServerEnv, type ServerEnv } from '@bayview/shared';
 import { startHeartbeat } from './heartbeat.js';
 import { createLogger } from './logger.js';
@@ -20,9 +20,16 @@ const log = createLogger(env.LOG_LEVEL);
 const prisma = createPrismaClient(env.DATABASE_URL);
 const encryptionKey = parseEncryptionKey(env.APP_ENCRYPTION_KEY);
 
+const dispatcher = createDispatcher({
+  prisma,
+  encryptionKey,
+  publicBaseUrl: env.PUBLIC_BASE_URL,
+  log,
+});
+
 const scheduler = new Scheduler({
   load: () => loadActiveMonitors(prisma),
-  run: (monitor) => runCheck(monitor, { prisma, encryptionKey, log }),
+  run: (monitor) => runCheck(monitor, { prisma, encryptionKey, log, dispatcher }),
   concurrency: env.WORKER_CONCURRENCY,
   log,
 });
@@ -38,6 +45,9 @@ log.info(
   'worker started',
 );
 
+const SHUTDOWN_GRACE_MS = 5_000;
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms).unref());
+
 let stopping = false;
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
@@ -47,6 +57,8 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     stopHeartbeat();
     void scheduler
       .stop()
+      // Give alerts already being sent a moment to finish (a pending 30 s retry is dropped).
+      .then(() => Promise.race([dispatcher.idle(), sleep(SHUTDOWN_GRACE_MS)]))
       .then(() => prisma.$disconnect())
       .finally(() => {
         log.info('worker stopped');

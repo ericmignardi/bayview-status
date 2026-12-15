@@ -6,7 +6,14 @@ import {
   type CheckOutcome,
   type MonitorCheckInput,
 } from '@bayview/core';
-import type { Monitor, Prisma, PrismaClient } from '@bayview/db';
+import {
+  applyMonitorStatusChange,
+  type IncidentChange,
+  type Monitor,
+  type NotificationDispatcher,
+  type Prisma,
+  type PrismaClient,
+} from '@bayview/db';
 import {
   EVENTS_CHANNEL,
   type CheckResultEvent,
@@ -25,6 +32,8 @@ export interface RunCheckDeps {
   prisma: PrismaClient;
   encryptionKey: Buffer;
   log: Logger;
+  /** Sends Discord alerts after commit. Optional so tests and check:once can leave it out. */
+  dispatcher?: Pick<NotificationDispatcher, 'send'>;
   /** Swappable for tests; defaults to the real drivers. */
   check?: (input: MonitorCheckInput) => Promise<CheckOutcome>;
   now?: () => Date;
@@ -38,9 +47,12 @@ export type RunCheckResult =
       from: MonitorStatus;
       to: MonitorStatus;
       changed: boolean;
+      /** Incidents opened, updated or recovered because of this result (PLAN §1 step 3). */
+      incidents: IncidentChange[];
     };
 
 interface LockedMonitorRow {
+  serviceId: string;
   status: MonitorStatus;
   enabled: boolean;
   consecutiveFailures: number;
@@ -50,11 +62,13 @@ interface LockedMonitorRow {
 }
 
 /**
- * Runs one check and records it (PLAN §1 "flow of one check", steps 1–4):
- *   driver → CheckResult → state machine → Monitor + StatusEvent → NOTIFY.
+ * Runs one check and records it (PLAN §1 "flow of one check", steps 1–6):
+ *   driver → CheckResult → state machine → Monitor + StatusEvent → incident rules → NOTIFY,
+ *   then, after commit, Discord alerts.
  * The network check runs outside any transaction; the writes run in one transaction that
  * locks the monitor row, so a pause from the UI can't be overwritten by a stale result.
- * NOTIFY inside the transaction is only delivered on commit.
+ * NOTIFY inside the transaction is only delivered on commit, and alerts are only sent after
+ * it, so Discord never hears about an incident that was rolled back.
  */
 export async function runCheck(
   monitor: MonitorToCheck,
@@ -66,7 +80,7 @@ export async function runCheck(
 
   const result = await deps.prisma.$transaction(async (tx): Promise<RunCheckResult> => {
     const [row] = await tx.$queryRaw<LockedMonitorRow[]>`
-      SELECT status, enabled, "consecutiveFailures", "consecutiveSuccesses",
+      SELECT "serviceId"::text AS "serviceId", status, enabled, "consecutiveFailures", "consecutiveSuccesses",
              "failureThreshold", "recoveryThreshold"
       FROM "Monitor" WHERE id = ${monitor.id}::uuid FOR UPDATE`;
     // Deleted, paused or disabled while the check was running: drop the result.
@@ -106,6 +120,7 @@ export async function runCheck(
     };
     await notify(tx, resultEvent);
 
+    let incidents: IncidentChange[] = [];
     if (t.changed) {
       await tx.statusEvent.create({
         data: {
@@ -123,9 +138,27 @@ export async function runCheck(
         at: checkedAt.toISOString(),
       };
       await notify(tx, statusEvent);
+
+      // The service's status may have changed: open, update or recover incidents.
+      incidents = await applyMonitorStatusChange(tx, {
+        monitorId: monitor.id,
+        monitorName: monitor.name,
+        serviceId: row.serviceId,
+        from: row.status,
+        to: t.nextStatus,
+        message: outcome.message,
+        at: checkedAt,
+      });
     }
 
-    return { recorded: true, outcome, from: row.status, to: t.nextStatus, changed: t.changed };
+    return {
+      recorded: true,
+      outcome,
+      from: row.status,
+      to: t.nextStatus,
+      changed: t.changed,
+      incidents,
+    };
   });
 
   const logFields = {
@@ -141,6 +174,16 @@ export async function runCheck(
     deps.log.warn({ ...logFields, from: result.from, to: result.to }, 'monitor status changed');
   } else {
     deps.log.info({ ...logFields, status: result.to }, 'check');
+  }
+  if (result.recorded) {
+    for (const change of result.incidents) {
+      deps.log.warn(
+        { incidentId: change.incidentId, action: change.action, monitorId: monitor.id },
+        `incident ${change.action}`,
+      );
+      // Fire and forget: delivery (and its 30 s retry) never holds up the next check.
+      deps.dispatcher?.send(change.alerts);
+    }
   }
   return result;
 }
