@@ -18,7 +18,7 @@ export function parseEncryptionKey(base64Key: string): Buffer {
   return key;
 }
 
-export function encryptSecret(plaintext: string, key: Buffer): Buffer {
+export function encryptSecret(plaintext: string, key: Buffer): Buffer<ArrayBuffer> {
   const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv(ALGORITHM, key, iv);
   const ciphertext = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
