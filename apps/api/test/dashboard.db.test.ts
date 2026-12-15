@@ -122,6 +122,28 @@ describe('GET /api/dashboard', () => {
     ).toBe(true);
   });
 
+  it('pins open, unacknowledged incidents, oldest first (US-05)', async () => {
+    const service = await prisma.service.findFirstOrThrow();
+    const mk = (title: string, data: object) =>
+      prisma.incident.create({
+        data: {
+          title,
+          impact: 'MINOR',
+          source: 'AUTO',
+          services: { create: { serviceId: service.id } },
+          ...data,
+        },
+      });
+    await mk('Newer', { startedAt: minutesAgo(5) });
+    await mk('Older', { startedAt: minutesAgo(30) });
+    await mk('Acknowledged', { startedAt: minutesAgo(10), acknowledgedAt: minutesAgo(9) });
+    await mk('Resolved', { status: 'RESOLVED', startedAt: minutesAgo(60), resolvedAt: NOW });
+
+    const body = dashboardResponseSchema.parse((await get('/api/dashboard')).json());
+    expect(body.pinnedIncidents.map((i) => i.title)).toEqual(['Older', 'Newer']);
+    expect(body.pinnedIncidents[0]?.services).toEqual([{ id: service.id, name: 'Help Desk' }]);
+  });
+
   it('needs a signed-in user', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/dashboard' });
     expect(res.statusCode).toBe(401);

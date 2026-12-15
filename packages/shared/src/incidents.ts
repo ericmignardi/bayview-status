@@ -129,7 +129,7 @@ export const incidentDetailDtoSchema = incidentSummaryDtoSchema.extend({
 });
 export type IncidentDetailDto = z.infer<typeof incidentDetailDtoSchema>;
 
-/** GET /api/incidents: open ones oldest first by start, resolved ones newest first. */
+/** GET /api/incidents: open ones unacknowledged first, then newest; resolved ones newest first. */
 export const incidentListResponseSchema = pageInfoSchema.extend({
   incidents: z.array(incidentSummaryDtoSchema),
   counts: z.object({ open: z.number().int(), resolved: z.number().int() }),

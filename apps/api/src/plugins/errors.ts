@@ -4,6 +4,8 @@ import {
   type ApiErrorBody,
   type ApiErrorCode,
 } from '@bayview/shared';
+import { IncidentRuleError } from '@bayview/core';
+import { IncidentNotFoundError } from '@bayview/db';
 import type { FastifyInstance } from 'fastify';
 import fp from 'fastify-plugin';
 import { ZodError } from 'zod';
@@ -38,6 +40,14 @@ export const errorsPlugin = fp((app: FastifyInstance) => {
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof ApiError) {
       return reply.status(error.statusCode).send(body(error.code, error.message, error.fields));
+    }
+    // Incident rules (packages/core) and the incident service (packages/db) throw these.
+    if (error instanceof IncidentRuleError) {
+      const status = error.code === 'CONFLICT' ? 409 : 400;
+      return reply.status(status).send(body(error.code, error.message));
+    }
+    if (error instanceof IncidentNotFoundError) {
+      return reply.status(404).send(body('NOT_FOUND', error.message));
     }
     if (error instanceof ZodError) {
       const fields = fieldErrorsFromZod(error);

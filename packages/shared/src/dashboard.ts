@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { monitorStatusSchema, monitorTypeSchema, serviceStatusSchema } from './enums.js';
+import { incidentSummaryDtoSchema } from './incidents.js';
 // Read models for the live dashboard (US-05) and monitor detail (US-06). Staff only: these
 // contain monitor names and error messages, which public pages never show.
 
@@ -55,6 +56,8 @@ export type CheckerState = z.infer<typeof checkerStateSchema>;
 export const dashboardResponseSchema = z.object({
   groups: z.array(dashboardGroupSchema),
   checker: checkerStateSchema,
+  /** Open, unacknowledged incidents, pinned at the top (US-05, US-11); oldest first. */
+  pinnedIncidents: z.array(incidentSummaryDtoSchema),
   generatedAt: z.iso.datetime(),
 });
 export type DashboardResponse = z.infer<typeof dashboardResponseSchema>;

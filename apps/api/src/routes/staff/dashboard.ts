@@ -23,6 +23,7 @@ import {
   rawDayCounts,
   rollupDayCounts,
 } from '../../lib/stats.js';
+import { incidentSummarySelect, toIncidentSummary } from '../../lib/incidentDto.js';
 import { requireAuth } from '../../plugins/auth.js';
 import { notFound } from '../../plugins/errors.js';
 
@@ -64,7 +65,7 @@ export function dashboardRoutes(app: FastifyInstance, opts: DashboardRouteOption
 
   app.get('/api/dashboard', staff, async (): Promise<DashboardResponse> => {
     const now = clock();
-    const [groups, counts, sparklines, latencies, checker] = await Promise.all([
+    const [groups, counts, sparklines, latencies, checker, pinned] = await Promise.all([
       prisma.serviceGroup.findMany({
         orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
         include: {
@@ -78,12 +79,18 @@ export function dashboardRoutes(app: FastifyInstance, opts: DashboardRouteOption
       hourlySparklines(prisma, now),
       lastLatencies(prisma),
       checkerState(prisma, now),
+      prisma.incident.findMany({
+        where: { status: { not: 'RESOLVED' }, acknowledgedAt: null },
+        orderBy: { startedAt: 'asc' },
+        select: incidentSummarySelect,
+      }),
     ]);
     const countsById = new Map(counts.map((c) => [c.monitorId, c]));
 
     return {
       generatedAt: now.toISOString(),
       checker,
+      pinnedIncidents: pinned.map(toIncidentSummary),
       groups: groups.map((g) => ({
         id: g.id,
         name: g.name,

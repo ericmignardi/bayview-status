@@ -19,6 +19,7 @@ import { EventHub } from './lib/events.js';
 import { authRoutes } from './routes/staff/auth.js';
 import { dashboardRoutes } from './routes/staff/dashboard.js';
 import { eventRoutes } from './routes/staff/events.js';
+import { incidentRoutes } from './routes/staff/incidents.js';
 import { monitorRoutes } from './routes/staff/monitors.js';
 import { notificationRoutes } from './routes/staff/notifications.js';
 import { serviceRoutes } from './routes/staff/services.js';
@@ -91,6 +92,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   dashboardRoutes(app, { prisma, ...(options.now ? { now: options.now } : {}) });
+  incidentRoutes(app, { prisma, dispatcher, ...(options.now ? { now: options.now } : {}) });
   if (options.eventsDatabaseUrl) {
     const hub = new EventHub({ connectionString: options.eventsDatabaseUrl, log: app.log });
     app.addHook('onReady', () => hub.start());
