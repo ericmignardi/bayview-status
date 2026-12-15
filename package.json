@@ -21,6 +21,7 @@
     "db:migrate": "npm run migrate -w @bayview/db --",
     "db:migrate:deploy": "npm run migrate:deploy -w @bayview/db",
     "db:seed": "npm run seed -w @bayview/db --",
+    "db:seed:checks": "npm run seed:checks -w @bayview/db",
     "postinstall": "npm run db:generate",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
@@ -30,7 +31,8 @@
     "spike": "node scripts/spike-reachability.mjs",
     "spike:docker": "node scripts/spike-docker.mjs",
     "lint": "eslint .",
-    "check:once": "npm run check:once -w @bayview/worker --"
+    "check:once": "npm run check:once -w @bayview/worker --",
+    "target": "node scripts/test-target.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
