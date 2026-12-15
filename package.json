@@ -10,7 +10,8 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "e2e"
   ],
   "scripts": {
     "dev": "concurrently --names api,worker,web --prefix-colors blue,magenta,green \"npm run dev -w @bayview/api\" \"npm run dev -w @bayview/worker\" \"npm run dev -w @bayview/web\"",
@@ -39,7 +40,8 @@
     "build": "npm run build -w @bayview/web && node scripts/build-server.mjs",
     "start": "concurrently --names api,worker --prefix-colors blue,magenta \"node --env-file-if-exists=.env --enable-source-maps apps/api/dist/server.mjs\" \"node --env-file-if-exists=.env --enable-source-maps apps/worker/dist/index.mjs\"",
     "demo": "node scripts/demo.mjs",
-    "demo:down": "docker compose -p bayview-demo --profile app down"
+    "demo:down": "docker compose -p bayview-demo --profile app down",
+    "test:e2e": "npm test -w @bayview/e2e --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
