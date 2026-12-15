@@ -20,11 +20,11 @@ export interface DiscordWebhookPayload {
   embeds: DiscordEmbed[];
 }
 
-/** Same status colours as the web app (bar shades from design.css), so alerts match. */
+/** Same colours as the web app's incident status badges (design: Components), so alerts match. */
 export const DISCORD_STATUS_COLOURS: Record<IncidentStatus, number> = {
-  INVESTIGATING: 0xcf3a2d, // red
-  IDENTIFIED: 0xb57800, // amber
-  MONITORING: 0x1f5da8, // blue
+  INVESTIGATING: 0x1f5da8, // blue
+  IDENTIFIED: 0x1f5da8, // blue
+  MONITORING: 0xb57800, // amber
   RESOLVED: 0x2e9a5b, // green
 };
 
