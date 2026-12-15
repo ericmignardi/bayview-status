@@ -9,6 +9,8 @@ import { incidentImpactSchema, incidentStatusSchema, serviceStatusSchema } from 
 
 /** Days on the uptime bar (US-16). */
 export const UPTIME_BAR_DAYS = 90;
+/** Days on the bar on a phone, where 90 segments would be too thin to see or tap (design). */
+export const UPTIME_BAR_DAYS_PHONE = 30;
 /** Days of incident history on the status page (US-16). */
 export const INCIDENT_HISTORY_DAYS = 14;
 /** How often the public pages poll (US-16, US-12: "within 30 s"). */
@@ -49,6 +51,8 @@ export const publicServiceSchema = z.strictObject({
   status: serviceStatusSchema,
   /** Uptime over the 90 days on the bar; null if none of them had data. */
   uptime90d: percentSchema.nullable(),
+  /** Uptime over the last 30 days (the phone bar); null if none of them had data. */
+  uptime30d: percentSchema.nullable(),
   /** Oldest first, always UPTIME_BAR_DAYS long; the last day is today. */
   days: z.array(publicUptimeDaySchema),
 });

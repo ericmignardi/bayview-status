@@ -40,6 +40,7 @@ const valid: PublicStatusResponse = {
           description: 'The IT help desk portal for tickets',
           status: 'OUTAGE',
           uptime90d: 99.98,
+          uptime30d: 100,
           days: [
             { day: '2026-12-14', uptime: 100, level: 'ok' },
             { day: '2026-12-15', uptime: null, level: 'none' },

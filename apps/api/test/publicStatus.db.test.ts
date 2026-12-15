@@ -142,6 +142,14 @@ describe('GET /api/public/status', () => {
           okChecks: 50,
           avgLatencyMs: 9,
         },
+        // 40 days ago, all failed: on the 90-day bar, but not in the last 30 days.
+        {
+          monitorId: second.id,
+          day: new Date('2026-11-05'),
+          totalChecks: 100,
+          okChecks: 0,
+          avgLatencyMs: 9,
+        },
         // Older than 90 days: off the bar.
         {
           monitorId: second.id,
@@ -186,8 +194,11 @@ describe('GET /api/public/status', () => {
     expect(day('2026-12-11')).toEqual({ day: '2026-12-11', uptime: null, level: 'none' });
     expect(day('2026-12-14')).toEqual({ day: '2026-12-14', uptime: 100, level: 'ok' });
     expect(day('2026-12-15')).toEqual({ day: '2026-12-15', uptime: 50, level: 'down' });
-    // Every check in the window: (150 + 1 + 1) ok of (200 + 1 + 2) = 74.876…, rounded down.
-    expect(helpDesk(body)?.uptime90d).toBe(74.87);
+    expect(day('2026-11-05')).toEqual({ day: '2026-11-05', uptime: 0, level: 'down' });
+    // Every check in the window, rounded down: (0 + 150 + 1 + 1) ok of (100 + 200 + 1 + 2).
+    expect(helpDesk(body)?.uptime90d).toBe(50.16);
+    // The last 30 days leave Nov 5 out: (150 + 1 + 1) of (200 + 1 + 2).
+    expect(helpDesk(body)?.uptime30d).toBe(74.87);
   });
 
   it('shows "no data" on the first run', async () => {
@@ -199,7 +210,7 @@ describe('GET /api/public/status', () => {
 
     const { body } = await getStatus();
     expect(body.overall).toBe('NO_DATA');
-    expect(helpDesk(body)).toMatchObject({ status: 'UNKNOWN', uptime90d: null });
+    expect(helpDesk(body)).toMatchObject({ status: 'UNKNOWN', uptime90d: null, uptime30d: null });
     expect(helpDesk(body)?.days.every((d) => d.level === 'none')).toBe(true);
     expect(body.activeIncidents).toEqual([]);
     expect(body.recentIncidents).toEqual([]);

@@ -13,6 +13,7 @@ import type { PrismaClient } from '@bayview/db';
 import {
   INCIDENT_HISTORY_DAYS,
   UPTIME_BAR_DAYS,
+  UPTIME_BAR_DAYS_PHONE,
   publicStatusResponseSchema,
   type PublicStatusResponse,
 } from '@bayview/shared';
@@ -118,6 +119,7 @@ export function publicStatusRoutes(app: FastifyInstance, opts: PublicStatusRoute
             // Disabled monitors aren't checked, so they don't count (same rule as the dashboard).
             status: serviceStatus(s.monitors.filter((m) => m.enabled).map((m) => m.status)),
             uptime90d: bar.uptime,
+            uptime30d: uptimeBar(counts, today, UPTIME_BAR_DAYS_PHONE).uptime,
             days: bar.days,
           };
         }),
