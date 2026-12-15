@@ -11,7 +11,8 @@ import { Notifications } from './admin/Notifications.js';
 import { Services } from './admin/Services.js';
 import { SignIn } from './admin/SignIn.js';
 import { Users } from './admin/Users.js';
-import { Placeholder } from './public/Placeholder.js';
+import { PublicIncidentPage } from './public/PublicIncidentPage.js';
+import { StatusPage } from './public/StatusPage.js';
 
 function NotFound() {
   return (
@@ -23,7 +24,9 @@ function NotFound() {
 }
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Placeholder /> }, // public status page arrives in Phase 5
+  // Public pages (US-16, US-17): no sign-in.
+  { path: '/', element: <StatusPage /> },
+  { path: '/incidents/:id', element: <PublicIncidentPage /> },
   { path: '/admin/sign-in', element: <SignIn /> },
   {
     path: '/admin',

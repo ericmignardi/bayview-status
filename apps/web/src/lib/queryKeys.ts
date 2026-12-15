@@ -17,4 +17,7 @@ export const queryKeys = {
   incident: (id: string) => ['incident', id] as const,
   notificationChannels: ['notifications', 'channels'] as const,
   notificationLog: ['notifications', 'log'] as const,
+  /** Public status page (polled every 30 s, no sign-in). */
+  publicStatus: ['public', 'status'] as const,
+  publicIncident: (id: string) => ['public', 'incident', id] as const,
 };

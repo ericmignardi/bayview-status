@@ -108,3 +108,47 @@ export function formatDuration(ms: number | null | undefined): string {
   const d = Math.floor(totalH / 24);
   return totalH % 24 ? `${d} d ${totalH % 24} h` : `${d} d`;
 }
+
+// ---- Public status page (US-16, US-17) ----
+// Day strings ("2026-12-15") are already Toronto calendar days, computed by the API, so
+// they're formatted as plain dates (noon UTC keeps them on the same date in any zone).
+
+const dayFromKey = (day: string) => new Date(`${day}T12:00:00Z`);
+const shortDay = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  month: 'short',
+  day: 'numeric',
+});
+const weekdayDay = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+});
+
+/** The Toronto calendar day of a moment, "2026-12-15". */
+export function torontoDay(at: string | Date | number): string {
+  return dayKey.format(new Date(at));
+}
+
+/** "Sep 17" for a day string (uptime bar tooltips). */
+export function formatShortDay(day: string): string {
+  return shortDay.format(dayFromKey(day));
+}
+
+/** "Thu, Oct 29" for a day string (incident history). */
+export function formatWeekdayDay(day: string): string {
+  return weekdayDay.format(dayFromKey(day));
+}
+
+/** "99.96%" and "100.00%": always two decimals, as on the uptime bars. "No data" for null. */
+export function formatUptimeFixed(pct: number | null): string {
+  return pct === null ? 'No data' : `${pct.toFixed(2)}%`;
+}
+
+/** "Today · 2:41 PM" or "Thu, Dec 11 · 11:45 AM" (design: public incident timeline). */
+export function formatUpdateTime(iso: string, now = new Date()): string {
+  const date = new Date(iso);
+  const day = sameDay(date, now) ? 'Today' : formatWeekdayDay(torontoDay(date));
+  return `${day} · ${time.format(date)}`;
+}

@@ -906,3 +906,196 @@ select.inp {
     padding: 8px 16px;
   }
 }
+
+/* ---- Public status page (docs/design/Main.dc.html, Status-*.dc.html, Incident-Public-*) ---- */
+.pub {
+  font-size: 15px;
+  line-height: 1.5;
+  flex: 1;
+}
+.pub h1,
+.pub h2,
+.pub h3,
+.pub h4,
+.pub p {
+  margin: 0;
+}
+.pwrap {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.phead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.banner {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 22px 24px;
+  border-radius: 12px;
+  border: 1px solid currentColor;
+}
+.banner h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--tx);
+}
+.banner p {
+  color: var(--tx2);
+  font-size: 15px;
+  margin-top: 2px;
+}
+.banner > .ic {
+  width: 34px;
+  height: 34px;
+}
+.ph2 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tx3);
+  margin-bottom: 12px;
+}
+.grph {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--bd);
+}
+.svc {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.svc:last-child {
+  border-bottom: 0;
+}
+.svcrow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.svcname {
+  font-size: 15px;
+  font-weight: 600;
+}
+.svcdesc {
+  font-size: 13px;
+  color: var(--tx3);
+}
+.legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tx3);
+}
+.legend strong {
+  color: var(--tx2);
+  font-weight: 600;
+}
+/* Tooltips of the first and last few days would run off the card; pin them to its edge. */
+.seg.tip-l:hover::after,
+.seg.tip-l:focus-visible::after {
+  left: 0;
+  transform: none;
+}
+.seg.tip-r:hover::after,
+.seg.tip-r:focus-visible::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.inc {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.inc a.t {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--tx);
+  text-decoration: none;
+}
+.inc a.t:hover {
+  text-decoration: underline;
+}
+.upd {
+  background: var(--sf2);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--tx);
+}
+.day {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--bd);
+}
+.day:first-of-type {
+  border-top: 0;
+}
+.dayh {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx2);
+}
+.pfoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--tx3);
+  padding-top: 8px;
+  border-top: 1px solid var(--bd);
+}
+/* Phones (the design's 390 px artboards; works down to 360 px). */
+@container (max-width: 600px) {
+  .pwrap {
+    padding: 16px 16px 32px;
+    gap: 22px;
+  }
+  .banner {
+    padding: 16px;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .banner h1 {
+    font-size: 20px;
+  }
+  .banner p {
+    font-size: 14px;
+  }
+  .grph {
+    padding: 12px 16px;
+  }
+  .svc {
+    padding: 14px 16px 12px;
+  }
+  .inc {
+    padding: 16px;
+  }
+  .day {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .pub .bar {
+    height: 34px;
+  }
+}

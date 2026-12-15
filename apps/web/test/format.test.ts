@@ -5,8 +5,13 @@ import {
   formatDuration,
   formatLatency,
   formatLogTime,
+  formatShortDay,
+  formatUpdateTime,
   formatUptime,
+  formatUptimeFixed,
+  formatWeekdayDay,
   initials,
+  torontoDay,
 } from '../src/lib/format.js';
 
 // 2026-12-15 is in EST (UTC-5).
@@ -93,5 +98,30 @@ describe('formatDuration', () => {
     [(2 * 24 + 4) * 3_600_000 + 30 * 60_000, '2 d 4 h'],
   ])('%s ms → %s', (ms, text) => {
     expect(formatDuration(ms)).toBe(text);
+  });
+});
+
+describe('public status page formats', () => {
+  it('torontoDay uses the Toronto date: 8 PM on the 15th is still the 15th', () => {
+    expect(torontoDay('2026-12-16T01:00:00Z')).toBe('2026-12-15');
+  });
+
+  it('formats day strings without shifting them, whatever the browser zone', () => {
+    expect(formatShortDay('2026-09-17')).toBe('Sep 17');
+    expect(formatWeekdayDay('2026-10-29')).toBe('Thu, Oct 29');
+  });
+
+  it.each([
+    [100, '100.00%'],
+    [99.96, '99.96%'],
+    [0, '0.00%'],
+    [null, 'No data'],
+  ])('formatUptimeFixed(%s) → %s', (pct, expected) => {
+    expect(formatUptimeFixed(pct)).toBe(expected);
+  });
+
+  it('formatUpdateTime says "Today" for today and the weekday otherwise', () => {
+    expect(formatUpdateTime('2026-12-15T19:41:00Z', now)).toBe('Today · 2:41 PM');
+    expect(formatUpdateTime('2026-12-11T16:45:00Z', now)).toBe('Fri, Dec 11 · 11:45 AM');
   });
 });
