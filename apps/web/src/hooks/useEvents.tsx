@@ -48,11 +48,12 @@ function keysFor(event: WorkerEvent): QueryKey[] {
   switch (event.type) {
     case 'check.result':
     case 'monitor.status':
-      return [queryKeys.dashboard, queryKeys.monitor(event.monitorId)];
+      return [queryKeys.dashboard, queryKeys.monitor(event.monitorId), queryKeys.demoServices];
     case 'config.changed':
       return [
         queryKeys.dashboard,
         queryKeys.services,
+        queryKeys.demoServices,
         ...(event.id && event.entity === 'monitor' ? [queryKeys.monitor(event.id)] : []),
       ];
     case 'incident.changed':
@@ -60,6 +61,7 @@ function keysFor(event: WorkerEvent): QueryKey[] {
         queryKeys.dashboard,
         queryKeys.incidents,
         queryKeys.incident(event.incidentId),
+        queryKeys.demoServices,
         // Alerts for the incident show up in the delivery log.
         queryKeys.notificationLog,
       ];

@@ -1,9 +1,19 @@
 import type { SessionUser } from '@bayview/shared';
-import { Bell, Boxes, LayoutGrid, LogOut, ScrollText, Siren, Users } from 'lucide-react';
+import {
+  Bell,
+  Boxes,
+  FlaskConical,
+  LayoutGrid,
+  LogOut,
+  ScrollText,
+  Siren,
+  Users,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { ROLE_LABEL } from '../components/Badges.js';
 import { Logo } from '../components/Logo.js';
+import { useDemoMode } from '../hooks/useAppConfig.js';
 import { EventsProvider } from '../hooks/useEvents.js';
 import { useSession, useSignOut } from '../hooks/useSession.js';
 import { useDashboard } from './Dashboard.js';
@@ -37,6 +47,7 @@ export function AdminLayout() {
   const signOut = useSignOut();
   const navigate = useNavigate();
   const location = useLocation();
+  const demoMode = useDemoMode();
 
   if (session.isPending) {
     return (
@@ -96,6 +107,16 @@ export function AdminLayout() {
               </ul>
             </>
           )}
+          {demoMode && user.role === 'ADMIN' && (
+            <>
+              <p className="navh">Demo</p>
+              <ul className="nav">
+                <NavItem to="/admin/demo" icon={icon(FlaskConical)}>
+                  Demo controls
+                </NavItem>
+              </ul>
+            </>
+          )}
           <div className="who mt-auto flex items-center gap-2.5 border-t border-bd px-2 pt-3">
             <span
               className="inline-flex size-8 items-center justify-center rounded-full bg-sf3 text-xs font-bold text-tx2"
@@ -124,6 +145,7 @@ export function AdminLayout() {
           </div>
         </nav>
         <main className="main">
+          {demoMode && <DemoBanner isAdmin={user.role === 'ADMIN'} />}
           <Outlet />
         </main>
       </div>
@@ -153,5 +175,26 @@ function OpenIncidentCount() {
     <span className="cnt k-r" aria-label={`${count} unacknowledged`}>
       {count}
     </span>
+  );
+}
+
+/** US-21: every staff page says it's a demo (design: .bnr-demo). */
+function DemoBanner({ isAdmin }: { isAdmin: boolean }) {
+  return (
+    <div className="bnr bnr-demo" role="note">
+      <FlaskConical className="ic" aria-hidden="true" />
+      <strong>Demo mode</strong>
+      <span className="tx2">
+        All checks and history are simulated.
+        {isAdmin ? (
+          <>
+            {' '}
+            Trigger outages from <Link to="/admin/demo">Demo controls</Link>.
+          </>
+        ) : (
+          ' An admin can trigger outages from Demo controls.'
+        )}
+      </span>
+    </div>
   );
 }

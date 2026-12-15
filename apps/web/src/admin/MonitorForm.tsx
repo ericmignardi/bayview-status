@@ -15,6 +15,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Field, SelectField, Switch } from '../components/Field.js';
 import { MONITOR_TYPE_LABEL } from '../components/StatusBadge.js';
+import { useDemoMode } from '../hooks/useAppConfig.js';
 import { useNow } from '../hooks/useNow.js';
 import { api } from '../lib/api.js';
 import { apiFieldErrors, errorMessage, zodFieldErrors, type FieldErrors } from '../lib/form.js';
@@ -115,8 +116,11 @@ function MonitorForm({
 
   // A saved password only counts if the monitor is (still) LDAP.
   const hasSavedSecret = monitor?.type === 'LDAP' && monitor.hasSecret;
+  // Simulated monitors can be created in demo mode only (the API enforces it too); a
+  // simulated monitor that already exists keeps its type in the list.
+  const demoMode = useDemoMode();
   const types: MonitorType[] =
-    monitor?.type === 'SIMULATED' ? [...REAL_TYPES, 'SIMULATED'] : REAL_TYPES;
+    demoMode || monitor?.type === 'SIMULATED' ? [...REAL_TYPES, 'SIMULATED'] : REAL_TYPES;
   const config = draftToConfig(form.type, form.drafts[form.type]);
 
   function needsPassword(): FieldErrors {

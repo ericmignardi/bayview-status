@@ -1,9 +1,11 @@
 import { signInRequestSchema } from '@bayview/shared';
-import { CircleAlert, Clock } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { CircleAlert, Clock, FlaskConical } from 'lucide-react';
+import { Fragment, useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
+import { ROLE_LABEL } from '../components/Badges.js';
 import { Field } from '../components/Field.js';
 import { Logo } from '../components/Logo.js';
+import { useAppConfig } from '../hooks/useAppConfig.js';
 import { useSession, useSignIn } from '../hooks/useSession.js';
 import { isApiError } from '../lib/api.js';
 import { zodFieldErrors } from '../lib/form.js';
@@ -20,6 +22,7 @@ function returnTo(state: unknown): string {
 export function SignIn() {
   const session = useSession();
   const signIn = useSignIn();
+  const demoAccounts = useAppConfig().data?.demoAccounts;
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState('');
@@ -66,6 +69,25 @@ export function SignIn() {
           <Logo subtitle="Staff sign-in" />
           <p className="tx2">Sign in to monitor systems and work incidents.</p>
         </div>
+
+        {demoAccounts && (
+          <div className="callout k-ac flex-col gap-2 border border-ac">
+            <strong className="flex items-center gap-1.5 text-tx">
+              <FlaskConical className="ic" aria-hidden="true" />
+              Demo mode · use these accounts
+            </strong>
+            <dl className="kv text-[12.5px] text-tx">
+              {demoAccounts.map((a) => (
+                <Fragment key={a.email}>
+                  <dt className="tx2">{ROLE_LABEL[a.role]}</dt>
+                  <dd className="mono">
+                    {a.email} · {a.password}
+                  </dd>
+                </Fragment>
+              ))}
+            </dl>
+          </div>
+        )}
 
         {alert && (
           <div className={`callout ${alert.kind === 'limited' ? 'k-a' : 'k-r'}`} role="alert">

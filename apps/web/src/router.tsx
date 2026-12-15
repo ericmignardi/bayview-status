@@ -2,6 +2,7 @@ import { createBrowserRouter, Link } from 'react-router';
 import { AdminLayout } from './admin/AdminLayout.js';
 import { AuditLog } from './admin/AuditLog.js';
 import { Dashboard } from './admin/Dashboard.js';
+import { DemoControls } from './admin/DemoControls.js';
 import { IncidentDetail } from './admin/IncidentDetail.js';
 import { Incidents } from './admin/Incidents.js';
 import { AdminOnly } from './admin/Forbidden.js';
@@ -81,6 +82,15 @@ export const router = createBrowserRouter([
         element: (
           <AdminOnly title="Audit log" what="Reading the audit log">
             <AuditLog />
+          </AdminOnly>
+        ),
+      },
+      {
+        // The nav only links here in demo mode; outside it the API answers 404.
+        path: 'demo',
+        element: (
+          <AdminOnly title="Demo controls" what="Using demo controls">
+            <DemoControls />
           </AdminOnly>
         ),
       },
