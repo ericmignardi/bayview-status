@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+package-lock.json
+docs/design
+
+# Hand-written docs: not auto-formatted
+/*.md
+docs

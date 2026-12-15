@@ -1,0 +1,13 @@
+{
+  "name": "@bayview/db",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prisma schema, migrations, client and seeds (added in Phase 1).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

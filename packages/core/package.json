@@ -1,0 +1,13 @@
+{
+  "name": "@bayview/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure domain logic: state machine, incident rules, uptime maths, check drivers, notifier, crypto.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
