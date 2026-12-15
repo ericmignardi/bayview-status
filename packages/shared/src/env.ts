@@ -1,6 +1,15 @@
 import { z } from 'zod';
 
-const base64Key32 = z.string().refine((v) => Buffer.from(v, 'base64').length === 32, {
+// Uses atob (not Buffer) so this package stays browser-safe for the web app.
+const decodedLength = (value: string): number => {
+  try {
+    return atob(value).length;
+  } catch {
+    return -1;
+  }
+};
+
+const base64Key32 = z.string().refine((v) => decodedLength(v) === 32, {
   message: 'must be 32 bytes, base64-encoded (run `npm run setup:env`)',
 });
 
