@@ -40,11 +40,22 @@ export const configChangedEventSchema = z.object({
 });
 export type ConfigChangedEvent = z.infer<typeof configChangedEventSchema>;
 
+/**
+ * An incident was opened, changed (update, ack, status) or resolved, by the worker or the API.
+ * Browsers refetch the incident list, the incident and the dashboard's pinned strip.
+ */
+export const incidentChangedEventSchema = z.object({
+  type: z.literal('incident.changed'),
+  incidentId: z.uuid(),
+});
+export type IncidentChangedEvent = z.infer<typeof incidentChangedEventSchema>;
+
 /** Everything sent on EVENTS_CHANNEL (and forwarded to staff browsers over SSE). */
 export const workerEventSchema = z.discriminatedUnion('type', [
   checkResultEventSchema,
   monitorStatusEventSchema,
   configChangedEventSchema,
+  incidentChangedEventSchema,
 ]);
 export type WorkerEvent = z.infer<typeof workerEventSchema>;
 

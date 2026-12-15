@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { monitorStatusSchema, monitorTypeSchema, serviceStatusSchema } from './enums.js';
-
 // Read models for the live dashboard (US-05) and monitor detail (US-06). Staff only: these
 // contain monitor names and error messages, which public pages never show.
 

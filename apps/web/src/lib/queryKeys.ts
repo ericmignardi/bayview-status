@@ -12,4 +12,9 @@ export const queryKeys = {
   monitorStats: (id: string) => ['monitor', id, 'stats'] as const,
   monitorLatency: (id: string, range: LatencyRange) => ['monitor', id, 'latency', range] as const,
   monitorResults: (id: string) => ['monitor', id, 'results'] as const,
+  /** Prefix for every incident list (open/resolved tabs and pages). */
+  incidents: ['incidents'] as const,
+  incident: (id: string) => ['incident', id] as const,
+  notificationChannels: ['notifications', 'channels'] as const,
+  notificationLog: ['notifications', 'log'] as const,
 };

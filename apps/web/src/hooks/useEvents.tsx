@@ -55,6 +55,14 @@ function keysFor(event: WorkerEvent): QueryKey[] {
         queryKeys.services,
         ...(event.id && event.entity === 'monitor' ? [queryKeys.monitor(event.id)] : []),
       ];
+    case 'incident.changed':
+      return [
+        queryKeys.dashboard,
+        queryKeys.incidents,
+        queryKeys.incident(event.incidentId),
+        // Alerts for the incident show up in the delivery log.
+        queryKeys.notificationLog,
+      ];
   }
 }
 
@@ -142,7 +150,12 @@ export function EventsProvider({ children }: { children: ReactNode }) {
           setStatus('connecting'); // EventSource is retrying by itself
         }
       });
-      for (const type of ['check.result', 'monitor.status', 'config.changed']) {
+      for (const type of [
+        'check.result',
+        'monitor.status',
+        'config.changed',
+        'incident.changed',
+      ] satisfies WorkerEvent['type'][]) {
         source.addEventListener(type, onMessage as EventListener);
       }
       source.addEventListener('resync', refetchEverything);

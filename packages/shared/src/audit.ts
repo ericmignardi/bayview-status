@@ -23,6 +23,14 @@ export const auditActionSchema = z.enum([
   'monitor.paused',
   'monitor.resumed',
   'monitor.deleted',
+  'incident.created',
+  'incident.acknowledged',
+  'incident.updated',
+  'incident.resolved',
+  'notification_channel.created',
+  'notification_channel.updated',
+  'notification_channel.deleted',
+  'notification_channel.tested',
 ]);
 export type AuditAction = z.infer<typeof auditActionSchema>;
 
@@ -32,6 +40,8 @@ export const auditEntityTypeSchema = z.enum([
   'service_group',
   'service',
   'monitor',
+  'incident',
+  'notification_channel',
 ]);
 export type AuditEntityType = z.infer<typeof auditEntityTypeSchema>;
 
