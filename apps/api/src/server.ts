@@ -1,6 +1,13 @@
 import { createPrismaClient } from '@bayview/db';
 import { parseServerEnv, type ServerEnv } from '@bayview/shared';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { buildApp } from './app.js';
+
+// apps/web/dist, seen from apps/api/src (tsx) or apps/api/dist (the bundle): both are
+// two levels below apps/. Served only once `npm run build` has made it.
+const webDistDir = fileURLToPath(new URL('../../web/dist/', import.meta.url));
+const serveWeb = existsSync(`${webDistDir}index.html`);
 
 let env: ServerEnv;
 try {
@@ -13,7 +20,12 @@ try {
 }
 
 const prisma = createPrismaClient(env.DATABASE_URL);
-const app = await buildApp({ env, prisma, eventsDatabaseUrl: env.DATABASE_URL });
+const app = await buildApp({
+  env,
+  prisma,
+  eventsDatabaseUrl: env.DATABASE_URL,
+  ...(serveWeb ? { webDistDir } : {}),
+});
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {

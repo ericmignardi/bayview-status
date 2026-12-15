@@ -14,6 +14,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { authPlugin } from './plugins/auth.js';
 import { csrfPlugin } from './plugins/csrf.js';
 import { errorsPlugin } from './plugins/errors.js';
+import { webPlugin } from './plugins/web.js';
 import { publicConfigRoutes } from './routes/public/config.js';
 import { publicIncidentRoutes } from './routes/public/incidents.js';
 import { publicStatusRoutes } from './routes/public/status.js';
@@ -49,6 +50,11 @@ export interface AppOptions {
   check?: (input: MonitorCheckInput) => Promise<CheckOutcome>;
   /** Override for tests only: a dispatcher with a fake fetch. */
   dispatcher?: NotificationDispatcher;
+  /**
+   * The built web app (apps/web/dist) to serve at / and /admin. Left out in development,
+   * where Vite serves the web app, and in most tests.
+   */
+  webDistDir?: string;
 }
 
 /** Builds the Fastify app without starting it, so tests can use `app.inject()`. */
@@ -62,7 +68,15 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   await app.register(errorsPlugin);
-  await app.register(helmet);
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      directives: {
+        // The app is served over plain HTTP (localhost in demo mode, the LAN in lab mode).
+        // Upgrading requests to HTTPS would break every asset, so this default is off.
+        upgradeInsecureRequests: null,
+      },
+    },
+  });
   await app.register(cookie, { secret: env.SESSION_SECRET });
   // global: false → only routes that opt in (sign-in) are limited.
   await app.register(rateLimit, { global: false });
@@ -112,6 +126,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     app.addHook('onClose', () => hub.stop());
     eventRoutes(app, { hub });
   }
+
+  // Last, so its catch-all never shadows an API route.
+  if (options.webDistDir) await app.register(webPlugin, { root: options.webDistDir });
 
   return app;
 }

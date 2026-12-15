@@ -33,7 +33,7 @@ export function buildTestApp(
   prisma: PrismaClient,
   opts: Pick<
     AppOptions,
-    'signInMaxPerMinute' | 'check' | 'now' | 'eventsDatabaseUrl' | 'dispatcher'
+    'signInMaxPerMinute' | 'check' | 'now' | 'eventsDatabaseUrl' | 'dispatcher' | 'webDistDir'
   > & {
     demoMode?: boolean;
   } = {},
@@ -46,6 +46,7 @@ export function buildTestApp(
     ...(opts.check ? { check: opts.check } : {}),
     ...(opts.now ? { now: opts.now } : {}),
     ...(opts.eventsDatabaseUrl ? { eventsDatabaseUrl: opts.eventsDatabaseUrl } : {}),
+    ...(opts.webDistDir ? { webDistDir: opts.webDistDir } : {}),
     // Never the real network: tests that check deliveries pass their own fake fetch.
     dispatcher: opts.dispatcher ?? createTestDispatcher(prisma),
   });
