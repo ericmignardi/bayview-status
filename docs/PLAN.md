@@ -295,16 +295,16 @@ Tasks
   - **DRILL-03** Disable the OpenVPN server on FW01
   - **DRILL-04** LDAPS check fails: `svc-status` password expired/changed (or wrong CA), with the difference between a TLS failure and a bind failure shown in the check details
   - **DRILL-05** Power off DC01: several services go down at once. Document the "alert storm" and why correlation is the first v2 feature.
-- [ ] Playwright end-to-end tests (against demo mode): sign in → simulate outage → incident appears → acknowledge → update → end outage → resolve → status page shows resolved; technician blocked from Users; status page contains no internal hostnames.
-- [ ] Add Playwright to CI (Docker Compose up in CI).
-- [ ] Accessibility pass: keyboard-only run-through, axe check in Playwright, colour-contrast check, reduced motion.
-- [ ] Security pass: secrets never in logs (check pino redaction), headers present, rate limit works, dependencies audited (`npm audit`).
-- [ ] README: screenshots, GIF of the outage → recovery flow, architecture diagram, drill links, "Built with Claude Code" note. `docs/architecture.md`.
+- [x] Playwright end-to-end tests (against demo mode): sign in → simulate outage → incident appears → acknowledge → update → end outage → resolve → status page shows resolved; technician blocked from Users; status page contains no internal hostnames. *(`e2e/`: sessions are saved once per role in global setup because sign-in is rate-limited; the hostname check also covers the public API and every public incident.)*
+- [x] Add Playwright to CI (Docker Compose up in CI). *(The `e2e` job runs `npm run demo`, then the suite; the report is uploaded when it fails.)*
+- [x] Accessibility pass: keyboard-only run-through, axe check in Playwright, colour-contrast check, reduced motion. *(axe WCAG 2.1 AA in light and dark on every screen, contrast included; the keyboard paths and reduced motion are automated tests rather than a manual run-through. Three axe findings fixed.)*
+- [x] Security pass: secrets never in logs (check pino redaction), headers present, rate limit works, dependencies audited (`npm audit`). *(`docs/security-review.md`: marker secrets sent through the running demo never reached its logs; 0 audit findings.)*
+- [x] README: screenshots, GIF of the outage → recovery flow, architecture diagram, drill links, "Built with Claude Code" note. `docs/architecture.md`. *(Screenshots and GIF come from `npm run capture -w @bayview/e2e`. The drill links point to the guides; the write-ups follow once the drills are run.)*
 
 Delivers: verification of all stories; portfolio evidence.
 
 Done when
-- [ ] CI is fully green, including end-to-end tests.
+- [x] CI is fully green, including end-to-end tests. *(15 Dec 2026: lint, typecheck, 624 unit and database tests, and the 15 Playwright tests against the Docker demo.)*
 - [ ] 5 drill write-ups are pushed.
 - [ ] The README stands on its own for someone who never runs the app.
 
