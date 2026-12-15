@@ -8,7 +8,9 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { authPlugin } from './plugins/auth.js';
 import { csrfPlugin } from './plugins/csrf.js';
 import { errorsPlugin } from './plugins/errors.js';
+import { auditRoutes } from './routes/staff/audit.js';
 import { authRoutes } from './routes/staff/auth.js';
+import { userRoutes } from './routes/staff/users.js';
 
 export interface AppOptions {
   env: Pick<ServerEnv, 'LOG_LEVEL' | 'SESSION_SECRET'>;
@@ -43,6 +45,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   }));
 
   authRoutes(app, { prisma, signInMaxPerMinute: options.signInMaxPerMinute ?? 5 });
+  userRoutes(app, { prisma });
+  auditRoutes(app, { prisma });
 
   return app;
 }
