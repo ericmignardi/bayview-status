@@ -106,10 +106,13 @@ Run with `npm run dev` (or `npm run build` then `npm start`) natively on Windows
 | `npm run db:migrate` | Apply Prisma migrations (dev; `-- --name x` creates a new one) |
 | `npm run db:generate` | Regenerate the Prisma client (runs automatically after `npm install`) |
 | `npm run db:seed` / `db:seed:demo` | Seed admin + services / seed demo data |
+| `npm run db:seed:checks` | Add self-check monitors under a hidden "Internal" service (app database, example.com, a closed port, the test target) |
+| `npm run target` | Tiny HTTP server on 127.0.0.1:8089; stop and start it to watch a monitor go DOWN and UP |
 | `npm run demo` / `demo:down` | Full Docker demo up / down |
-| `npm run check:once -- --monitor <id>` | Run one check and print the result (debugging) |
+| `npm run check:once -- --monitor <id>` | Run one check and print the result (debugging; stores nothing) |
 | `npm run lint` / `typecheck` | ESLint / TypeScript |
 | `npm test` | Unit + integration tests (Vitest; `*.db.test.ts` files need `db:up` and use their own test database) |
+| `npm run test:coverage` | Tests plus coverage of `packages/core` (fails below 80%) |
 | `npm run test:e2e` | Playwright end-to-end tests against demo mode |
 
 ## Project structure

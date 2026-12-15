@@ -11,6 +11,13 @@ export default defineConfig({
   test: {
     environment: 'node',
     passWithNoTests: true,
+    // `npm run test:coverage`: PRD §9 asks for 80%+ on packages/core (CI enforces it).
+    coverage: {
+      provider: 'v8',
+      include: ['packages/core/src/**/*.ts'],
+      reporter: ['text', 'text-summary'],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
     env: { TEST_DATABASE_URL },
     projects: [
       {
