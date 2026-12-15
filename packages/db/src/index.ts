@@ -12,3 +12,5 @@ export {
   TEST_TARGET_PORT,
 } from './seed/checks.js';
 export type { SeedChecksResult } from './seed/checks.js';
+export * from './incidents/incidentService.js';
+export * from './incidents/dispatch.js';
