@@ -1,11 +1,12 @@
 import type { SessionUser } from '@bayview/shared';
-import { Bell, Boxes, LayoutGrid, LogOut, ScrollText, Users } from 'lucide-react';
+import { Bell, Boxes, LayoutGrid, LogOut, ScrollText, Siren, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { ROLE_LABEL } from '../components/Badges.js';
 import { Logo } from '../components/Logo.js';
 import { EventsProvider } from '../hooks/useEvents.js';
 import { useSession, useSignOut } from '../hooks/useSession.js';
+import { useDashboard } from './Dashboard.js';
 import { initials } from '../lib/format.js';
 
 /** The signed-in user, for pages inside the layout (the layout guarantees one). */
@@ -68,6 +69,13 @@ export function AdminLayout() {
             <NavItem to="/admin" icon={icon(LayoutGrid)}>
               Dashboard
             </NavItem>
+            <li>
+              <NavLink to="/admin/incidents">
+                {icon(Siren)}
+                Incidents
+                <OpenIncidentCount />
+              </NavLink>
+            </li>
           </ul>
           {user.role === 'ADMIN' && (
             <>
@@ -130,5 +138,20 @@ export function PageHeader({ title, actions }: { title: string; actions?: ReactN
       <h1 className="h1">{title}</h1>
       {actions && <div className="ml-auto flex gap-2">{actions}</div>}
     </header>
+  );
+}
+
+/**
+ * Unacknowledged incidents, as a red count on the Incidents link (design: sidebar). Uses the
+ * dashboard query, which live events already keep fresh.
+ */
+function OpenIncidentCount() {
+  const { data } = useDashboard();
+  const count = data?.pinnedIncidents.length ?? 0;
+  if (count === 0) return null;
+  return (
+    <span className="cnt k-r" aria-label={`${count} unacknowledged`}>
+      {count}
+    </span>
   );
 }

@@ -21,6 +21,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Sparkline } from '../components/Sparkline.js';
 import { MonitorStatusBadge, ServiceStatusBadge, TypeChip } from '../components/StatusBadge.js';
+import { PinnedIncidents } from '../components/PinnedIncidents.js';
 import { useLiveEvent, useLiveStatus } from '../hooks/useEvents.js';
 import { useNow } from '../hooks/useNow.js';
 import { api } from '../lib/api.js';
@@ -81,6 +82,8 @@ export function Dashboard() {
             {errorMessage(dashboard.error)}
           </div>
         )}
+
+        {data && <PinnedIncidents incidents={data.pinnedIncidents} now={now} />}
 
         {data && monitors.length === 0 && <EmptyState isAdmin={isAdmin} />}
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatAgo,
   formatDateTime,
+  formatDuration,
   formatLatency,
   formatLogTime,
   formatUptime,
@@ -77,5 +78,20 @@ describe('formatLatency and formatUptime', () => {
     [66.66, '66.66%'],
   ])('uptime %s → %s', (pct, expected) => {
     expect(formatUptime(pct)).toBe(expected);
+  });
+});
+
+describe('formatDuration', () => {
+  it.each([
+    [null, '—'],
+    [0, '< 1 min'],
+    [59_999, '< 1 min'],
+    [3 * 60_000, '3 min'],
+    [60 * 60_000, '1 h'],
+    [(5 * 60 + 9) * 60_000, '5 h 9 min'],
+    [48 * 3_600_000, '2 d'],
+    [(2 * 24 + 4) * 3_600_000 + 30 * 60_000, '2 d 4 h'],
+  ])('%s ms → %s', (ms, text) => {
+    expect(formatDuration(ms)).toBe(text);
   });
 });

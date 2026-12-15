@@ -2,6 +2,8 @@ import { createBrowserRouter, Link } from 'react-router';
 import { AdminLayout } from './admin/AdminLayout.js';
 import { AuditLog } from './admin/AuditLog.js';
 import { Dashboard } from './admin/Dashboard.js';
+import { IncidentDetail } from './admin/IncidentDetail.js';
+import { Incidents } from './admin/Incidents.js';
 import { AdminOnly } from './admin/Forbidden.js';
 import { MonitorDetail } from './admin/MonitorDetail.js';
 import { MonitorFormPage } from './admin/MonitorForm.js';
@@ -28,6 +30,8 @@ export const router = createBrowserRouter([
     element: <AdminLayout />,
     children: [
       { index: true, element: <Dashboard /> },
+      { path: 'incidents', element: <Incidents /> },
+      { path: 'incidents/:id', element: <IncidentDetail /> },
       { path: 'monitors/:id', element: <MonitorDetail /> },
       {
         path: 'monitors/new',

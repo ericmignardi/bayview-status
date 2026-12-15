@@ -93,3 +93,18 @@ export function formatUptime(pct: number | null | undefined): string {
 export function formatTime(iso: string): string {
   return time.format(new Date(iso));
 }
+
+/**
+ * A length of time for incidents: "< 1 min", "3 min", "5 h 9 min", "2 d 4 h"; "—" for null
+ * (design: Incidents → Duration, MTTA/MTTR).
+ */
+export function formatDuration(ms: number | null | undefined): string {
+  if (ms === null || ms === undefined) return '—';
+  const totalMin = Math.floor(Math.max(0, ms) / 60_000);
+  if (totalMin < 1) return '< 1 min';
+  if (totalMin < 60) return `${totalMin} min`;
+  const totalH = Math.floor(totalMin / 60);
+  if (totalH < 24) return totalMin % 60 ? `${totalH} h ${totalMin % 60} min` : `${totalH} h`;
+  const d = Math.floor(totalH / 24);
+  return totalH % 24 ? `${d} d ${totalH % 24} h` : `${d} d`;
+}
