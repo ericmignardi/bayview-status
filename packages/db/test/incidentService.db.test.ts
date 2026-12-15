@@ -196,6 +196,16 @@ describe('recovery and re-failure (US-13)', () => {
     expect((await incidents()).map((i) => i.status)).toEqual(['RESOLVED', 'INVESTIGATING']);
   });
 
+  it('ignores disabled monitors when deciding recovery', async () => {
+    await prisma.monitor.update({
+      where: { id: monitorB },
+      data: { status: 'DOWN', enabled: false },
+    });
+    await change(monitorA, 'DOWN', 0);
+    await change(monitorA, 'UP', 60);
+    expect((await incidents())[0]?.status).toBe('MONITORING');
+  });
+
   it("doesn't recover MANUAL incidents", async () => {
     await prisma.$transaction((tx) =>
       createManualIncident(tx, {

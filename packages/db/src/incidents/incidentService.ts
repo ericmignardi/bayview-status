@@ -152,7 +152,11 @@ export async function applyMonitorStatusChange(
       services: {
         select: {
           service: {
-            select: { id: true, name: true, monitors: { select: { status: true } } },
+            select: {
+              id: true,
+              name: true,
+              monitors: { where: { enabled: true }, select: { status: true } },
+            },
           },
         },
       },
@@ -335,8 +339,12 @@ async function lockIncident(
   return row ?? null;
 }
 
+/** Disabled monitors aren't checked, so (like on the dashboard) they don't count. */
 async function serviceMonitorStatuses(tx: Tx, serviceId: string): Promise<MonitorStatus[]> {
-  const monitors = await tx.monitor.findMany({ where: { serviceId }, select: { status: true } });
+  const monitors = await tx.monitor.findMany({
+    where: { serviceId, enabled: true },
+    select: { status: true },
+  });
   return monitors.map((m) => m.status);
 }
 
