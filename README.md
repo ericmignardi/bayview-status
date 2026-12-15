@@ -4,7 +4,7 @@
 
 Bayview Status watches the core services of a lab environment for *Bayview Precision Fabrication*, a fictional Hamilton, ON manufacturer: DNS and LDAPS on the domain controller, the osTicket help desk, Snipe-IT and the OPNsense VPN firewall. When a service fails, it opens an incident, alerts IT on Discord, and gives employees a plain-language status page, so they can check before calling the help desk.
 
-> 🛠️ Built with **Claude Code** from a PRD and phased plan I wrote, then tested against my own home lab. See [`PRD.md`](PRD.md) and [`PLAN.md`](PLAN.md).
+> 🛠️ Built with **Claude Code** from a PRD and phased plan I wrote, then tested against my own home lab. See [`docs/PRD.md`](docs/PRD.md) and [`docs/PLAN.md`](docs/PLAN.md).
 
 <!-- Screenshots and GIF added in Phase 7 -->
 | Public status page | Staff dashboard | Incident timeline |
@@ -33,7 +33,7 @@ Worker (scheduler + check drivers + incident rules)
                                                                           Web (React): /  and  /admin
 ```
 
-Full diagram and the reasons behind each choice: [`docs/architecture.md`](docs/architecture.md) and [`PLAN.md` §1](PLAN.md).
+Full diagram and the reasons behind each choice: [`docs/architecture.md`](docs/architecture.md) and [`docs/PLAN.md` §1](docs/PLAN.md).
 
 ## Stack
 
@@ -131,7 +131,7 @@ docs/           Architecture, outage drills, screenshots, build notes
 
 ## What I'd build next
 
-Correlating several failing services into one incident (see DRILL-05), scheduled maintenance windows, an osTicket ticket for each incident, and AD sign-in for IT staff. The full list is in [`PRD.md` §6](PRD.md).
+Correlating several failing services into one incident (see DRILL-05), scheduled maintenance windows, an osTicket ticket for each incident, and AD sign-in for IT staff. The full list is in [`docs/PRD.md` §6](docs/PRD.md).
 
 ## License
 

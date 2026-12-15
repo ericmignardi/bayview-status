@@ -124,6 +124,7 @@ bayview-status/
 ├─ e2e/                       Playwright tests + config
 ├─ docker/                    app.Dockerfile, worker.Dockerfile
 ├─ docs/
+│  ├─ PRD.md · PLAN.md · DESIGN-PROMPT.md   kickoff docs
 │  ├─ architecture.md
 │  ├─ drills/                 DRILL-01 … DRILL-05 write-ups
 │  ├─ notes/                  your per-phase "how it works" notes
@@ -133,7 +134,7 @@ bayview-status/
 ├─ .github/workflows/ci.yml
 ├─ docker-compose.yml
 ├─ .env.example
-├─ PRD.md · PLAN.md · README.md · DESIGN-PROMPT.md
+├─ README.md
 └─ package.json               workspaces + root scripts
 ```
 
@@ -330,7 +331,7 @@ Done when
 ## 6. Claude Code kickoff prompt (paste at the start of Phase 0)
 
 ```
-You're helping me build Bayview Status. Read PRD.md, PLAN.md, README.md and
+You're helping me build Bayview Status. Read docs/PRD.md, docs/PLAN.md, README.md and
 docs/.kickoff-decisions.md first; they are the source of truth. Don't add features
 outside the MVP list in PRD §6.
 

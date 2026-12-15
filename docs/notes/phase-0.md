@@ -105,7 +105,7 @@ To re-run: start the VMs and the osTicket/Snipe-IT containers, then `npm run spi
 
 ## Decisions and deviations
 
-- **Kickoff docs moved to the repo root** (`PRD.md`, `PLAN.md`, `README.md`, `DESIGN-PROMPT.md`) to match PLAN §3 and the README links.
+- **Kickoff docs moved to the repo root** (`PRD.md`, `PLAN.md`, `README.md`, `DESIGN-PROMPT.md`) to match PLAN §3 and the README links. *(Phase 1: `PRD.md`, `PLAN.md` and `DESIGN-PROMPT.md` moved to `docs/`; only `README.md` stays at the root.)*
 - **`API_HOST` added** (default `127.0.0.1`; Docker will use `0.0.0.0`). Not yet in the README's environment table.
 - **esbuild's install script is denied** (`allowScripts` in `package.json`). npm 12 blocks dependency install scripts by default; esbuild's only re-checks its prebuilt binary, which works without it.
 - **Tailwind, TanStack Query and React Router** wait until Phase 1, when real UI starts.
