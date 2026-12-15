@@ -1,0 +1,22 @@
+{
+  "timeoutMs": 5000,
+  "targets": [
+    { "label": "DC01 LDAPS", "kind": "tcp", "host": "10.10.10.10", "port": 636 },
+    { "label": "DC01 DNS (TCP 53)", "kind": "tcp", "host": "10.10.10.10", "port": 53 },
+    {
+      "label": "DC01 DNS query (UDP 53)",
+      "kind": "dns",
+      "server": "10.10.10.10",
+      "query": "bayview.local",
+      "type": "A"
+    },
+    { "label": "osTicket", "kind": "http", "url": "http://10.10.10.1:8080/" },
+    { "label": "Snipe-IT", "kind": "http", "url": "http://10.10.10.1:8081/" },
+    {
+      "label": "FW01 OPNsense web UI",
+      "kind": "http",
+      "url": "https://10.10.10.3/",
+      "insecure": true
+    }
+  ]
+}

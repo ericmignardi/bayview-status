@@ -17,12 +17,14 @@
     "setup:env": "node scripts/setup-env.mjs",
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose down",
-    "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "spike": "node scripts/spike-reachability.mjs",
+    "spike:docker": "node scripts/spike-docker.mjs",
+    "lint": "eslint ."
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
