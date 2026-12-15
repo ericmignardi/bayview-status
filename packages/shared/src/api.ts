@@ -33,6 +33,21 @@ export const apiErrorSchema = z.object({
 });
 export type ApiErrorBody = z.infer<typeof apiErrorSchema>;
 
+/**
+ * Zod issues → `{ "config.url": [messages] }`. Nested paths are joined with dots so a form
+ * can put each message next to its own input; issues about the whole object go under "_".
+ * The API and the web app both use this, so server and client errors have the same keys.
+ */
+export function fieldErrorsFromZod(error: z.ZodError): Record<string, string[]> {
+  const fields: Record<string, string[]> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.map(String).join('.') || '_';
+    const list = (fields[key] ??= []);
+    if (!list.includes(issue.message)) list.push(issue.message);
+  }
+  return fields;
+}
+
 /** Query string for paginated lists. */
 export const pageQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),

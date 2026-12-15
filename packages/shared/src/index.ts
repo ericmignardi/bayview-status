@@ -7,3 +7,6 @@ export * from './audit.js';
 export * from './users.js';
 export * from './monitors.js';
 export * from './worker.js';
+export * from './services.js';
+export * from './monitorsApi.js';
+export * from './dashboard.js';

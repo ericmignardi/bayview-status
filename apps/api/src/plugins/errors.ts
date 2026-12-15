@@ -1,7 +1,12 @@
-import { SIGN_IN_RATE_LIMIT_MESSAGE, type ApiErrorBody, type ApiErrorCode } from '@bayview/shared';
+import {
+  SIGN_IN_RATE_LIMIT_MESSAGE,
+  fieldErrorsFromZod,
+  type ApiErrorBody,
+  type ApiErrorCode,
+} from '@bayview/shared';
 import type { FastifyInstance } from 'fastify';
 import fp from 'fastify-plugin';
-import { ZodError, z } from 'zod';
+import { ZodError } from 'zod';
 
 /** Throw this from a route for an expected failure; the handler turns it into JSON. */
 export class ApiError extends Error {
@@ -35,8 +40,8 @@ export const errorsPlugin = fp((app: FastifyInstance) => {
       return reply.status(error.statusCode).send(body(error.code, error.message, error.fields));
     }
     if (error instanceof ZodError) {
-      const { fieldErrors } = z.flattenError(error);
-      return reply.status(400).send(body('VALIDATION', 'Some fields need attention.', fieldErrors));
+      const fields = fieldErrorsFromZod(error);
+      return reply.status(400).send(body('VALIDATION', 'Some fields need attention.', fields));
     }
     const statusCode =
       typeof error === 'object' && error !== null && 'statusCode' in error

@@ -29,9 +29,22 @@ export const monitorStatusEventSchema = z.object({
 });
 export type MonitorStatusEvent = z.infer<typeof monitorStatusEventSchema>;
 
+/**
+ * Sent by the API (not the worker) after a staff member changes monitors, services or
+ * groups, so every open dashboard refetches. Carries no details: the browser asks again.
+ */
+export const configChangedEventSchema = z.object({
+  type: z.literal('config.changed'),
+  entity: z.enum(['monitor', 'service', 'service_group']),
+  id: z.uuid().nullable(),
+});
+export type ConfigChangedEvent = z.infer<typeof configChangedEventSchema>;
+
+/** Everything sent on EVENTS_CHANNEL (and forwarded to staff browsers over SSE). */
 export const workerEventSchema = z.discriminatedUnion('type', [
   checkResultEventSchema,
   monitorStatusEventSchema,
+  configChangedEventSchema,
 ]);
 export type WorkerEvent = z.infer<typeof workerEventSchema>;
 

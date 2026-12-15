@@ -1,16 +1,15 @@
+import { fieldErrorsFromZod } from '@bayview/shared';
 import type { z } from 'zod';
 import { isApiError } from './api.js';
 
 export type FieldErrors = Record<string, string[]>;
 
-/** Zod issues → { field: [messages] }, the same shape the API returns for VALIDATION errors. */
+/**
+ * Zod issues → { field: [messages] }, the same shape the API returns for VALIDATION errors.
+ * Nested fields use dotted keys, e.g. "config.url".
+ */
 export function zodFieldErrors(error: z.ZodError): FieldErrors {
-  const fields: FieldErrors = {};
-  for (const issue of error.issues) {
-    const key = String(issue.path[0] ?? '_');
-    (fields[key] ??= []).push(issue.message);
-  }
-  return fields;
+  return fieldErrorsFromZod(error);
 }
 
 /** Field errors from a failed API call (VALIDATION or CONFLICT), or none. */

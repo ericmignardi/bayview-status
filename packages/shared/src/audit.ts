@@ -10,10 +10,29 @@ export const auditActionSchema = z.enum([
   'user.enabled',
   'user.disabled',
   'user.password_reset',
+  'service_group.created',
+  'service_group.updated',
+  'service_group.deleted',
+  'service_group.reordered',
+  'service.created',
+  'service.updated',
+  'service.deleted',
+  'service.reordered',
+  'monitor.created',
+  'monitor.updated',
+  'monitor.paused',
+  'monitor.resumed',
+  'monitor.deleted',
 ]);
 export type AuditAction = z.infer<typeof auditActionSchema>;
 
-export const auditEntityTypeSchema = z.enum(['user', 'session']);
+export const auditEntityTypeSchema = z.enum([
+  'user',
+  'session',
+  'service_group',
+  'service',
+  'monitor',
+]);
 export type AuditEntityType = z.infer<typeof auditEntityTypeSchema>;
 
 /** GET /api/audit?userId=&action=&page=&pageSize= (newest first). */
