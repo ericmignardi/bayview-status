@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  describeTarget,
   dnsConfigSchema,
   httpConfigSchema,
   ldapConfigSchema,
@@ -171,5 +172,30 @@ describe('workerEventSchema', () => {
       }).success,
     ).toBe(true);
     expect(workerEventSchema.safeParse({ type: 'other', monitorId: id }).success).toBe(false);
+  });
+});
+
+describe('describeTarget', () => {
+  it.each([
+    [
+      'HTTP',
+      { url: 'https://helpdesk.bayview.local/login' },
+      'https://helpdesk.bayview.local/login',
+    ],
+    ['HTTP', { url: 'http://x/', method: 'HEAD' }, 'HEAD http://x/'],
+    ['TCP', { host: 'dc01.bayview.local', port: 88 }, 'dc01.bayview.local:88'],
+    ['TCP', { host: '::1', port: 5432 }, '[::1]:5432'],
+    [
+      'DNS',
+      { name: 'dc01.bayview.local', server: '10.10.10.10' },
+      'A dc01.bayview.local @10.10.10.10',
+    ],
+    ['LDAP', { url: 'ldaps://dc01:636', bindDn: 'cn=x' }, 'ldaps://dc01:636'],
+    ['PING', { host: '192.0.2.10' }, '192.0.2.10'],
+    ['SIMULATED', {}, 'Simulated'],
+    ['SIMULATED', { forcedOutage: true }, 'Simulated (forced outage)'],
+    ['TCP', { host: 'x' }, '—'],
+  ])('%s %o → %s', (type, config, expected) => {
+    expect(describeTarget(type, config)).toBe(expected);
   });
 });

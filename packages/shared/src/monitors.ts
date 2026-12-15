@@ -111,3 +111,28 @@ export const monitorTypedConfigSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('SIMULATED'), config: simulatedConfigSchema }),
 ]);
 export type MonitorTypedConfig = z.infer<typeof monitorTypedConfigSchema>;
+
+/**
+ * A one-line summary of what a monitor checks, for staff screens (dashboard "Target"):
+ * `https://helpdesk/login`, `dc01:636`, `A dc01.bayview.local @10.10.10.10`. Staff only:
+ * public pages never show targets. Returns "—" if the stored config doesn't parse.
+ */
+export function describeTarget(type: string, config: unknown): string {
+  const parsed = monitorTypedConfigSchema.safeParse({ type, config });
+  if (!parsed.success) return '—';
+  const t = parsed.data;
+  switch (t.type) {
+    case 'HTTP':
+      return t.config.method === 'GET' ? t.config.url : `${t.config.method} ${t.config.url}`;
+    case 'TCP':
+      return `${t.config.host.includes(':') ? `[${t.config.host}]` : t.config.host}:${t.config.port}`;
+    case 'DNS':
+      return `${t.config.recordType} ${t.config.name} @${t.config.server}`;
+    case 'LDAP':
+      return t.config.url;
+    case 'PING':
+      return t.config.host;
+    case 'SIMULATED':
+      return t.config.forcedOutage ? 'Simulated (forced outage)' : 'Simulated';
+  }
+}

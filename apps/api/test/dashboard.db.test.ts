@@ -96,7 +96,11 @@ describe('GET /api/dashboard', () => {
     // The paused monitor is ignored, so the service is operational.
     expect(service?.status).toBe('OPERATIONAL');
     const row = service?.monitors.find((m) => m.id === monitorId);
-    expect(row).toMatchObject({ lastLatencyMs: 40, uptime24h: 75 });
+    expect(row).toMatchObject({
+      lastLatencyMs: 40,
+      uptime24h: 75,
+      target: 'https://helpdesk.bayview.local',
+    });
     expect(row?.sparkline).toHaveLength(24);
     // Newest hour: average of successful checks only (the 10 s timeout is left out).
     expect(row?.sparkline[23]).toBe(50);

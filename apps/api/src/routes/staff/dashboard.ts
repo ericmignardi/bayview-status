@@ -3,6 +3,7 @@ import type { PrismaClient } from '@bayview/db';
 import {
   CHECKER_OFFLINE_AFTER_MS,
   WORKER_HEARTBEAT_KEY,
+  describeTarget,
   heartbeatValueSchema,
   idParamsSchema,
   latencyQuerySchema,
@@ -98,6 +99,7 @@ export function dashboardRoutes(app: FastifyInstance, opts: DashboardRouteOption
               id: m.id,
               name: m.name,
               type: m.type,
+              target: describeTarget(m.type, m.config),
               status: m.status,
               enabled: m.enabled,
               lastCheckedAt: m.lastCheckedAt?.toISOString() ?? null,

@@ -14,6 +14,8 @@ export const dashboardMonitorSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   type: monitorTypeSchema,
+  /** What it checks, e.g. `dc01:636` (see describeTarget). */
+  target: z.string(),
   status: monitorStatusSchema,
   enabled: z.boolean(),
   lastCheckedAt: z.iso.datetime().nullable(),
