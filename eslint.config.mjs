@@ -21,7 +21,7 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ['*.mjs', '*.config.ts', 'scripts/*.mjs'],
+          allowDefaultProject: ['*.mjs', '*.config.ts', 'vitest.global-setup.ts', 'scripts/*.mjs'],
         },
         tsconfigRootDir: import.meta.dirname,
       },
