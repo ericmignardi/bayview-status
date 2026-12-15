@@ -3,6 +3,7 @@ import { AdminLayout } from './admin/AdminLayout.js';
 import { AuditLog } from './admin/AuditLog.js';
 import { Dashboard } from './admin/Dashboard.js';
 import { AdminOnly } from './admin/Forbidden.js';
+import { Services } from './admin/Services.js';
 import { SignIn } from './admin/SignIn.js';
 import { Users } from './admin/Users.js';
 import { Placeholder } from './public/Placeholder.js';
@@ -24,6 +25,14 @@ export const router = createBrowserRouter([
     element: <AdminLayout />,
     children: [
       { index: true, element: <Dashboard /> },
+      {
+        path: 'services',
+        element: (
+          <AdminOnly title="Services & groups" what="Managing services">
+            <Services />
+          </AdminOnly>
+        ),
+      },
       {
         path: 'users',
         element: (
