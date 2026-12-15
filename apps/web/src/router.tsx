@@ -1,7 +1,7 @@
 import { createBrowserRouter, Link } from 'react-router';
-import { AdminHome } from './admin/AdminHome.js';
 import { AdminLayout } from './admin/AdminLayout.js';
 import { AuditLog } from './admin/AuditLog.js';
+import { Dashboard } from './admin/Dashboard.js';
 import { AdminOnly } from './admin/Forbidden.js';
 import { SignIn } from './admin/SignIn.js';
 import { Users } from './admin/Users.js';
@@ -23,7 +23,7 @@ export const router = createBrowserRouter([
     path: '/admin',
     element: <AdminLayout />,
     children: [
-      { index: true, element: <AdminHome /> },
+      { index: true, element: <Dashboard /> },
       {
         path: 'users',
         element: (

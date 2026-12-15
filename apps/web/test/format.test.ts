@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatDateTime, formatLogTime, initials } from '../src/lib/format.js';
+import {
+  formatAgo,
+  formatDateTime,
+  formatLatency,
+  formatLogTime,
+  formatUptime,
+  initials,
+} from '../src/lib/format.js';
 
 // 2026-12-15 is in EST (UTC-5).
 const now = new Date('2026-12-15T20:00:00Z'); // 3:00 PM in Toronto
@@ -33,5 +40,42 @@ describe('initials', () => {
     ['  Ada  Byron  Lovelace ', 'AL'],
   ])('%s → %s', (name, expected) => {
     expect(initials(name)).toBe(expected);
+  });
+});
+
+describe('formatAgo', () => {
+  const base = Date.parse('2026-12-15T20:00:00Z');
+  it.each([
+    [null, 'Never'],
+    ['2026-12-15T20:00:00Z', 'just now'],
+    ['2026-12-15T19:59:48Z', '12 s ago'],
+    ['2026-12-15T19:56:00Z', '4 min ago'],
+    ['2026-12-15T17:00:00Z', '3 h ago'],
+    ['2026-12-13T20:00:00Z', '2 d ago'],
+    ['2026-12-15T20:00:09Z', 'just now'], // slightly in the future (clock skew)
+  ])('%s → %s', (iso, expected) => {
+    expect(formatAgo(iso, base)).toBe(expected);
+  });
+});
+
+describe('formatLatency and formatUptime', () => {
+  it.each([
+    [null, '—'],
+    [38, '38 ms'],
+    [999.6, '1000 ms'],
+    [1240, '1.24 s'],
+    [10_000, '10 s'],
+  ])('latency %s → %s', (ms, expected) => {
+    expect(formatLatency(ms)).toBe(expected);
+  });
+
+  it.each([
+    [null, '—'],
+    [100, '100%'],
+    [99.95, '99.95%'],
+    [75, '75%'],
+    [66.66, '66.66%'],
+  ])('uptime %s → %s', (pct, expected) => {
+    expect(formatUptime(pct)).toBe(expected);
   });
 });

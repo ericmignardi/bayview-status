@@ -52,6 +52,12 @@ export const api = {
     json(await send('GET', path), schema),
   post: async <S extends z.ZodType>(path: string, body: unknown, schema: S) =>
     json(await send('POST', path, body), schema),
+  put: async <S extends z.ZodType>(path: string, body: unknown, schema: S) =>
+    json(await send('PUT', path, body), schema),
+  /** DELETE; answers 204 No Content. Some deletes need a body (e.g. a typed confirmation). */
+  del: async (path: string, body?: unknown): Promise<void> => {
+    await send('DELETE', path, body);
+  },
   /** For endpoints that answer 204 No Content. */
   postNoContent: async (path: string, body?: unknown): Promise<void> => {
     await send('POST', path, body);

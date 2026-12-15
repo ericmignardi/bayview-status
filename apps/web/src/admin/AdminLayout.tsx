@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { ROLE_LABEL } from '../components/Badges.js';
 import { Logo } from '../components/Logo.js';
+import { EventsProvider } from '../hooks/useEvents.js';
 import { useSession, useSignOut } from '../hooks/useSession.js';
 import { initials } from '../lib/format.js';
 
@@ -55,61 +56,64 @@ export function AdminLayout() {
 
   const icon = (Icon: typeof Users) => <Icon className="ic" aria-hidden="true" />;
   return (
-    <div className="shell">
-      <nav className="side" aria-label="Staff navigation">
-        <div className="px-2 pt-1 pb-3.5">
-          <Logo subtitle="Staff" />
-        </div>
-        <p className="navh">Operate</p>
-        <ul className="nav">
-          <NavItem to="/admin" icon={icon(LayoutGrid)}>
-            Dashboard
-          </NavItem>
-        </ul>
-        {user.role === 'ADMIN' && (
-          <>
-            <p className="navh">Configure</p>
-            <ul className="nav">
-              <NavItem to="/admin/users" icon={icon(Users)}>
-                Users
-              </NavItem>
-              <NavItem to="/admin/audit" icon={icon(ScrollText)}>
-                Audit log
-              </NavItem>
-            </ul>
-          </>
-        )}
-        <div className="who mt-auto flex items-center gap-2.5 border-t border-bd px-2 pt-3">
-          <span
-            className="inline-flex size-8 items-center justify-center rounded-full bg-sf3 text-xs font-bold text-tx2"
-            aria-hidden="true"
-          >
-            {initials(user.name)}
-          </span>
-          <span className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate text-[13px] font-semibold">{user.name}</span>
-            <span className="muted text-xs">{ROLE_LABEL[user.role]}</span>
-          </span>
-          <button
-            className="ibtn ml-auto"
-            type="button"
-            aria-label="Sign out"
-            title="Sign out"
-            disabled={signOut.isPending}
-            onClick={() =>
-              signOut.mutate(undefined, {
-                onSettled: () => void navigate('/admin/sign-in', { replace: true }),
-              })
-            }
-          >
-            <LogOut className="ic" aria-hidden="true" />
-          </button>
-        </div>
-      </nav>
-      <main className="main">
-        <Outlet />
-      </main>
-    </div>
+    // One live event stream for the whole signed-in app (SSE → query invalidation).
+    <EventsProvider>
+      <div className="shell">
+        <nav className="side" aria-label="Staff navigation">
+          <div className="px-2 pt-1 pb-3.5">
+            <Logo subtitle="Staff" />
+          </div>
+          <p className="navh">Operate</p>
+          <ul className="nav">
+            <NavItem to="/admin" icon={icon(LayoutGrid)}>
+              Dashboard
+            </NavItem>
+          </ul>
+          {user.role === 'ADMIN' && (
+            <>
+              <p className="navh">Configure</p>
+              <ul className="nav">
+                <NavItem to="/admin/users" icon={icon(Users)}>
+                  Users
+                </NavItem>
+                <NavItem to="/admin/audit" icon={icon(ScrollText)}>
+                  Audit log
+                </NavItem>
+              </ul>
+            </>
+          )}
+          <div className="who mt-auto flex items-center gap-2.5 border-t border-bd px-2 pt-3">
+            <span
+              className="inline-flex size-8 items-center justify-center rounded-full bg-sf3 text-xs font-bold text-tx2"
+              aria-hidden="true"
+            >
+              {initials(user.name)}
+            </span>
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-[13px] font-semibold">{user.name}</span>
+              <span className="muted text-xs">{ROLE_LABEL[user.role]}</span>
+            </span>
+            <button
+              className="ibtn ml-auto"
+              type="button"
+              aria-label="Sign out"
+              title="Sign out"
+              disabled={signOut.isPending}
+              onClick={() =>
+                signOut.mutate(undefined, {
+                  onSettled: () => void navigate('/admin/sign-in', { replace: true }),
+                })
+              }
+            >
+              <LogOut className="ic" aria-hidden="true" />
+            </button>
+          </div>
+        </nav>
+        <main className="main">
+          <Outlet />
+        </main>
+      </div>
+    </EventsProvider>
   );
 }
 

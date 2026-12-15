@@ -62,3 +62,34 @@ export function initials(name: string): string {
       : (parts[0] ?? '?').slice(0, 2);
   return letters.toUpperCase();
 }
+
+/** "just now", "12 s ago", "4 min ago", "3 h ago", "2 d ago"; "Never" for null. */
+export function formatAgo(iso: string | null, now: number = Date.now()): string {
+  if (!iso) return 'Never';
+  const sec = Math.max(0, Math.floor((now - Date.parse(iso)) / 1000));
+  if (sec < 5) return 'just now';
+  if (sec < 60) return `${sec} s ago`;
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} min ago`;
+  const h = Math.floor(min / 60);
+  if (h < 48) return `${h} h ago`;
+  return `${Math.floor(h / 24)} d ago`;
+}
+
+/** "38 ms", "1.24 s"; "—" when there's no value. */
+export function formatLatency(ms: number | null | undefined): string {
+  if (ms === null || ms === undefined) return '—';
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  return `${(ms / 1000).toFixed(2).replace(/\.?0+$/, '')} s`;
+}
+
+/** "100%", "99.95%", "75%"; "—" when there were no checks. */
+export function formatUptime(pct: number | null | undefined): string {
+  if (pct === null || pct === undefined) return '—';
+  return `${Number(pct.toFixed(2))}%`;
+}
+
+/** "2:41 PM" in Toronto time. */
+export function formatTime(iso: string): string {
+  return time.format(new Date(iso));
+}
