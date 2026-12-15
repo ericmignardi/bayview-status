@@ -12,6 +12,13 @@ export type MonitorType = z.infer<typeof monitorTypeSchema>;
 export const monitorStatusSchema = z.enum(['PENDING', 'UP', 'DOWN', 'PAUSED']);
 export type MonitorStatus = z.infer<typeof monitorStatusSchema>;
 
+/**
+ * A service's status, derived from its monitors (PRD §4). Not stored, so it has no Prisma
+ * enum: OUTAGE if any active monitor is DOWN, OPERATIONAL if all are UP, otherwise UNKNOWN.
+ */
+export const serviceStatusSchema = z.enum(['OPERATIONAL', 'OUTAGE', 'UNKNOWN']);
+export type ServiceStatus = z.infer<typeof serviceStatusSchema>;
+
 export const incidentStatusSchema = z.enum([
   'INVESTIGATING',
   'IDENTIFIED',
