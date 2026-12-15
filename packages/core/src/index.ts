@@ -4,3 +4,4 @@ export * from './auth/session.js';
 export * from './crypto/secrets.js';
 export * from './status/stateMachine.js';
 export * from './status/serviceStatus.js';
+export * from './drivers/index.js';
