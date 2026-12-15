@@ -29,7 +29,8 @@
     "format:check": "prettier --check .",
     "spike": "node scripts/spike-reachability.mjs",
     "spike:docker": "node scripts/spike-docker.mjs",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "check:once": "npm run check:once -w @bayview/worker --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

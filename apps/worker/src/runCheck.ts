@@ -60,34 +60,8 @@ export async function runCheck(
   monitor: MonitorToCheck,
   deps: RunCheckDeps,
 ): Promise<RunCheckResult> {
-  const check = deps.check ?? runMonitorCheck;
   const now = deps.now ?? (() => new Date());
-
-  let outcome: CheckOutcome;
-  let secret: string | null = null;
-  let secretError = false;
-  if (monitor.secretEnc) {
-    try {
-      secret = decryptSecret(monitor.secretEnc, deps.encryptionKey);
-    } catch {
-      secretError = true;
-    }
-  }
-  if (secretError) {
-    outcome = {
-      ok: false,
-      latencyMs: 0,
-      message: 'Could not decrypt the saved secret (was APP_ENCRYPTION_KEY changed?)',
-      details: {},
-    };
-  } else {
-    outcome = await check({
-      type: monitor.type,
-      config: monitor.config,
-      secret,
-      timeoutMs: monitor.timeoutMs,
-    });
-  }
+  const outcome = await performCheck(monitor, deps.encryptionKey, deps.check);
   const checkedAt = now();
 
   const result = await deps.prisma.$transaction(async (tx): Promise<RunCheckResult> => {
@@ -169,6 +143,37 @@ export async function runCheck(
     deps.log.info({ ...logFields, status: result.to }, 'check');
   }
   return result;
+}
+
+/**
+ * Decrypts the monitor's secret (if any) and runs the check. Records nothing; used by
+ * runCheck and by `npm run check:once`. A secret that can't be decrypted becomes a failed
+ * result without running the check, and the message never includes the secret.
+ */
+export async function performCheck(
+  monitor: MonitorToCheck,
+  encryptionKey: Buffer,
+  check: (input: MonitorCheckInput) => Promise<CheckOutcome> = runMonitorCheck,
+): Promise<CheckOutcome> {
+  let secret: string | null = null;
+  if (monitor.secretEnc) {
+    try {
+      secret = decryptSecret(monitor.secretEnc, encryptionKey);
+    } catch {
+      return {
+        ok: false,
+        latencyMs: 0,
+        message: 'Could not decrypt the saved secret (was APP_ENCRYPTION_KEY changed?)',
+        details: {},
+      };
+    }
+  }
+  return check({
+    type: monitor.type,
+    config: monitor.config,
+    secret,
+    timeoutMs: monitor.timeoutMs,
+  });
 }
 
 async function notify(tx: Prisma.TransactionClient, event: CheckResultEvent | MonitorStatusEvent) {
