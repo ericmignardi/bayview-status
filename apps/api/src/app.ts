@@ -14,6 +14,8 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { authPlugin } from './plugins/auth.js';
 import { csrfPlugin } from './plugins/csrf.js';
 import { errorsPlugin } from './plugins/errors.js';
+import { publicIncidentRoutes } from './routes/public/incidents.js';
+import { publicStatusRoutes } from './routes/public/status.js';
 import { auditRoutes } from './routes/staff/audit.js';
 import { EventHub } from './lib/events.js';
 import { authRoutes } from './routes/staff/auth.js';
@@ -28,7 +30,7 @@ import { userRoutes } from './routes/staff/users.js';
 export interface AppOptions {
   env: Pick<
     ServerEnv,
-    'LOG_LEVEL' | 'SESSION_SECRET' | 'APP_ENCRYPTION_KEY' | 'DEMO_MODE' | 'PUBLIC_BASE_URL'
+    'LOG_LEVEL' | 'SESSION_SECRET' | 'APP_ENCRYPTION_KEY' | 'DEMO_MODE' | 'PUBLIC_BASE_URL' | 'TZ'
   >;
   prisma: PrismaClient;
   /**
@@ -91,8 +93,13 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     ...(options.check ? { check: options.check } : {}),
   });
 
-  dashboardRoutes(app, { prisma, ...(options.now ? { now: options.now } : {}) });
-  incidentRoutes(app, { prisma, dispatcher, ...(options.now ? { now: options.now } : {}) });
+  const now = options.now ? { now: options.now } : {};
+  dashboardRoutes(app, { prisma, timeZone: env.TZ, ...now });
+  incidentRoutes(app, { prisma, dispatcher, ...now });
+
+  // Public status page (US-16, US-17): no sign-in, filtered shapes only.
+  publicStatusRoutes(app, { prisma, timeZone: env.TZ, ...now });
+  publicIncidentRoutes(app, { prisma, ...now });
   if (options.eventsDatabaseUrl) {
     const hub = new EventHub({ connectionString: options.eventsDatabaseUrl, log: app.log });
     app.addHook('onReady', () => hub.start());

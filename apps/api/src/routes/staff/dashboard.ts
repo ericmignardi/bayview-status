@@ -1,4 +1,12 @@
-import { certExpiry, mergeDayCounts, serviceStatus, sumCounts, uptimePercent } from '@bayview/core';
+import {
+  addDays,
+  certExpiry,
+  localDay,
+  mergeDayCounts,
+  serviceStatus,
+  sumCounts,
+  uptimePercent,
+} from '@bayview/core';
 import type { PrismaClient } from '@bayview/db';
 import {
   CHECKER_OFFLINE_AFTER_MS,
@@ -31,10 +39,10 @@ const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 const RESULTS_SHOWN = 50;
 
-const utcDay = (d: Date) => d.toISOString().slice(0, 10);
-
 export interface DashboardRouteOptions {
   prisma: PrismaClient;
+  /** Bayview's time zone (TZ): 30-day uptime counts calendar days there. */
+  timeZone: string;
   /** Swappable for tests. */
   now?: () => Date;
 }
@@ -124,14 +132,14 @@ export function dashboardRoutes(app: FastifyInstance, opts: DashboardRouteOption
     const { id } = idParamsSchema.parse(request.params);
     const monitor = await monitorOr404(id);
     const now = clock();
-    // 30 d = today and the 29 UTC days before it: rollups for older days, raw for recent ones.
-    const since30Day = utcDay(new Date(now.getTime() - 29 * DAY_MS));
+    // 30 d = today and the 29 local days before it: rollups for older days, raw for recent ones.
+    const since30Day = addDays(localDay(now, opts.timeZone), -29);
 
     const [[c24], [c7], rollups, raw, tls] = await Promise.all([
       countsSince(prisma, new Date(now.getTime() - DAY_MS), [id]),
       countsSince(prisma, new Date(now.getTime() - 7 * DAY_MS), [id]),
-      rollupDayCounts(prisma, id, since30Day),
-      rawDayCounts(prisma, id, since30Day),
+      rollupDayCounts(prisma, [id], since30Day),
+      rawDayCounts(prisma, [id], since30Day, opts.timeZone),
       monitor.type === 'HTTP' || monitor.type === 'LDAP'
         ? latestCertificate(prisma, id, now)
         : Promise.resolve(null),

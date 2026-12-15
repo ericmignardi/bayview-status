@@ -67,31 +67,55 @@ export async function lastLatencies(db: Db): Promise<Map<string, number>> {
   return new Map(rows.map((r) => [r.id, r.latencyMs]));
 }
 
-/** Per-UTC-day counts for one monitor from raw results, from `sinceDay` (YYYY-MM-DD). */
-export async function rawDayCounts(
-  db: Db,
-  monitorId: string,
-  sinceDay: string,
-): Promise<DayCounts[]> {
-  return db.$queryRaw<DayCounts[]>`
-    SELECT to_char(("checkedAt" AT TIME ZONE 'UTC')::date, 'YYYY-MM-DD') AS day,
-           count(*)::int AS "totalChecks", (count(*) FILTER (WHERE ok))::int AS "okChecks"
-    FROM "CheckResult"
-    WHERE "monitorId" = ${monitorId}::uuid
-      AND "checkedAt" >= (${sinceDay}::date)::timestamp AT TIME ZONE 'UTC'
-    GROUP BY 1`;
+export interface MonitorDayCounts extends DayCounts {
+  monitorId: string;
 }
 
-/** Daily rollups (written by the Phase 5 retention job) for one monitor from `sinceDay`. */
+/**
+ * Per-day counts from raw results for each monitor, from `sinceDay` (YYYY-MM-DD) onward.
+ * Days are calendar days in `timeZone` (Bayview's, America/Toronto), the same days the
+ * retention job rolls up, so a day's raw and rollup counts can replace each other.
+ */
+export async function rawDayCounts(
+  db: Db,
+  monitorIds: string[],
+  sinceDay: string,
+  timeZone: string,
+): Promise<MonitorDayCounts[]> {
+  if (monitorIds.length === 0) return [];
+  return db.$queryRaw<MonitorDayCounts[]>`
+    SELECT "monitorId",
+           to_char(("checkedAt" AT TIME ZONE ${timeZone})::date, 'YYYY-MM-DD') AS day,
+           count(*)::int AS "totalChecks", (count(*) FILTER (WHERE ok))::int AS "okChecks"
+    FROM "CheckResult"
+    WHERE "monitorId" = ANY(${monitorIds}::uuid[])
+      AND "checkedAt" >= (${sinceDay}::date)::timestamp AT TIME ZONE ${timeZone}
+    GROUP BY 1, 2`;
+}
+
+/** Daily rollups (written by the retention job) for each monitor from `sinceDay`. */
 export async function rollupDayCounts(
   db: Db,
-  monitorId: string,
+  monitorIds: string[],
   sinceDay: string,
-): Promise<DayCounts[]> {
-  return db.$queryRaw<DayCounts[]>`
-    SELECT to_char(day, 'YYYY-MM-DD') AS day, "totalChecks", "okChecks"
+): Promise<MonitorDayCounts[]> {
+  if (monitorIds.length === 0) return [];
+  return db.$queryRaw<MonitorDayCounts[]>`
+    SELECT "monitorId", to_char(day, 'YYYY-MM-DD') AS day, "totalChecks", "okChecks"
     FROM "DailyUptime"
-    WHERE "monitorId" = ${monitorId}::uuid AND day >= ${sinceDay}::date`;
+    WHERE "monitorId" = ANY(${monitorIds}::uuid[]) AND day >= ${sinceDay}::date`;
+}
+
+/**
+ * The newest rolled-up day across these monitors (null if none). The retention job rolls
+ * up every complete day at once, so raw results are only needed from the day after it.
+ */
+export async function latestRollupDay(db: Db, monitorIds: string[]): Promise<string | null> {
+  if (monitorIds.length === 0) return null;
+  const [row] = await db.$queryRaw<{ day: string | null }[]>`
+    SELECT to_char(max(day), 'YYYY-MM-DD') AS day
+    FROM "DailyUptime" WHERE "monitorId" = ANY(${monitorIds}::uuid[])`;
+  return row?.day ?? null;
 }
 
 export interface TlsRow {
