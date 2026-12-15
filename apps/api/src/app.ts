@@ -16,6 +16,7 @@ import { csrfPlugin } from './plugins/csrf.js';
 import { errorsPlugin } from './plugins/errors.js';
 import { auditRoutes } from './routes/staff/audit.js';
 import { authRoutes } from './routes/staff/auth.js';
+import { dashboardRoutes } from './routes/staff/dashboard.js';
 import { monitorRoutes } from './routes/staff/monitors.js';
 import { serviceRoutes } from './routes/staff/services.js';
 import { userRoutes } from './routes/staff/users.js';
@@ -25,6 +26,8 @@ export interface AppOptions {
   prisma: PrismaClient;
   /** Override for tests only; production uses the PRD's 5 per minute. */
   signInMaxPerMinute?: number;
+  /** Override for tests only: pins the clock used by the dashboard and stats. */
+  now?: () => Date;
   /** Override for tests only: replaces the real check drivers behind "Test now". */
   check?: (input: MonitorCheckInput) => Promise<CheckOutcome>;
 }
@@ -64,6 +67,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     demoMode: env.DEMO_MODE,
     ...(options.check ? { check: options.check } : {}),
   });
+
+  dashboardRoutes(app, { prisma, ...(options.now ? { now: options.now } : {}) });
 
   return app;
 }

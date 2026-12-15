@@ -20,7 +20,10 @@ export const dashboardMonitorSchema = z.object({
   /** Latency of the most recent check. */
   lastLatencyMs: z.number().int().nullable(),
   uptime24h: uptimeSchema,
-  /** Average latency per hour for the last 24 h, oldest first; null = no checks that hour. */
+  /**
+   * Average latency of successful checks per hour for the last 24 h, oldest first (24 values);
+   * null = no successful checks that hour.
+   */
   sparkline: z.array(z.number().int().nullable()),
 });
 export type DashboardMonitor = z.infer<typeof dashboardMonitorSchema>;
@@ -87,7 +90,8 @@ export const latencySeriesResponseSchema = z.object({
   points: z.array(
     z.object({
       at: z.iso.datetime(),
-      avgLatencyMs: z.number().int(),
+      /** Average over successful checks only; null when every check in the bucket failed. */
+      avgLatencyMs: z.number().int().nullable(),
       checks: z.number().int(),
       failures: z.number().int(),
     }),
