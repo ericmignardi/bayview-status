@@ -167,21 +167,21 @@ Done when
 **Goal:** the full Prisma schema, sign-in with roles, and an audit trail.
 
 Tasks
-- [ ] Write `schema.prisma` for every entity in PRD §7; first migration.
-- [ ] `packages/db/seed.ts`: admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and the Bayview service groups and services.
-- [ ] Auth plugin: argon2id verify, session row + cookie, 8 h inactivity expiry, sign out, `requireRole('ADMIN')`.
-- [ ] CSRF guard: reject staff POST/PUT/PATCH/DELETE without the `X-Requested-With: bayview-status` header.
-- [ ] Rate limit on `POST /api/auth/sign-in` (5/min/IP).
-- [ ] Users API (list, create, enable/disable, reset password). Audit helper writes `AuditLog` rows. Audit API (filter + paginate).
-- [ ] Web: sign-in page, protected `/admin` layout with nav, Users page, Audit log page.
-- [ ] Tests: auth flow (good/bad password, disabled user, expiry), RBAC (technician gets 403 on admin routes), CSRF guard.
+- [x] Write `schema.prisma` for every entity in PRD §7; first migration.
+- [x] `packages/db/seed.ts`: admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and the Bayview service groups and services. *(Lives in `packages/db/src/seed.ts`; idempotent, never resets an existing password.)*
+- [x] Auth plugin: argon2id verify, session row + cookie, 8 h inactivity expiry, sign out, `requireRole('ADMIN')`.
+- [x] CSRF guard: reject staff POST/PUT/PATCH/DELETE without the `X-Requested-With: bayview-status` header.
+- [x] Rate limit on `POST /api/auth/sign-in` (5/min/IP). *(Counts every attempt, not only failed ones.)*
+- [x] Users API (list, create, enable/disable, reset password). Audit helper writes `AuditLog` rows. Audit API (filter + paginate).
+- [x] Web: sign-in page, protected `/admin` layout with nav, Users page, Audit log page.
+- [x] Tests: auth flow (good/bad password, disabled user, expiry), RBAC (technician gets 403 on admin routes), CSRF guard.
 
 Delivers: **US-01, US-02, US-19**
 
 Done when
-- [ ] You can sign in as the seeded admin, create a technician, sign in as them, and get blocked from Users.
-- [ ] Every action appears in the audit log.
-- [ ] Tests pass in CI (CI uses a Postgres service container).
+- [x] You can sign in as the seeded admin, create a technician, sign in as them, and get blocked from Users. *(15 Dec 2026: verified over HTTP through the Vite proxy and in the API tests; browser click-through to be confirmed by Eric.)*
+- [x] Every action appears in the audit log.
+- [x] Tests pass in CI (CI uses a Postgres service container).
 
 ---
 
