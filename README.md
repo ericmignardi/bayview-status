@@ -87,11 +87,13 @@ Run with `npm run dev` (or `npm run build` then `npm start`) natively on Windows
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | ✅ (seed) | – | First admin account created by `db:seed` |
 | `DEMO_MODE` | | `false` | Enables simulated monitors, demo controls and demo credentials |
 | `PUBLIC_BASE_URL` | | `http://localhost:3000` | Used for links in Discord alerts |
+| `API_HOST` | | `127.0.0.1` (dev) / `0.0.0.0` (Docker) | Address the API listens on |
 | `API_PORT` | | `4000` (dev) / `3000` (Docker) | API port |
 | `WORKER_CONCURRENCY` | | `10` | Max checks running at once |
 | `RETENTION_DAYS` | | `14` | Days of raw check results kept before rollup and purge |
 | `LOG_LEVEL` | | `info` | pino log level |
 | `TZ` | | `America/Toronto` | Display time zone for the retention schedule |
+| `TEST_DATABASE_URL` | | `postgresql://bayview:bayview@localhost:5433/bayview_status_test` | Separate database for `npm test`; created and migrated automatically |
 
 ## Scripts
 
@@ -101,12 +103,13 @@ Run with `npm run dev` (or `npm run build` then `npm start`) natively on Windows
 | `npm run dev` | Run API, worker and web in watch mode |
 | `npm run build` / `npm start` | Production build / run API + worker natively |
 | `npm run db:up` / `db:down` | Start/stop Postgres in Docker |
-| `npm run db:migrate` | Apply Prisma migrations |
+| `npm run db:migrate` | Apply Prisma migrations (dev; `-- --name x` creates a new one) |
+| `npm run db:generate` | Regenerate the Prisma client (runs automatically after `npm install`) |
 | `npm run db:seed` / `db:seed:demo` | Seed admin + services / seed demo data |
 | `npm run demo` / `demo:down` | Full Docker demo up / down |
 | `npm run check:once -- --monitor <id>` | Run one check and print the result (debugging) |
 | `npm run lint` / `typecheck` | ESLint / TypeScript |
-| `npm test` | Unit + integration tests (Vitest; needs `db:up`) |
+| `npm test` | Unit + integration tests (Vitest; `*.db.test.ts` files need `db:up` and use their own test database) |
 | `npm run test:e2e` | Playwright end-to-end tests against demo mode |
 
 ## Project structure

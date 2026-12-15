@@ -17,6 +17,27 @@ jobs:
     name: Lint, typecheck, test
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
+    services:
+      # Postgres for the `db` test project (*.db.test.ts). The test setup creates
+      # bayview_status_test and applies the Prisma migrations to it.
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bayview
+          POSTGRES_PASSWORD: bayview # CI-only throwaway database
+          POSTGRES_DB: bayview_status
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bayview -d bayview_status"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      TEST_DATABASE_URL: postgresql://bayview:bayview@localhost:5432/bayview_status_test
+
     steps:
       - uses: actions/checkout@v7
 
@@ -25,8 +46,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - run: npm ci
+      - run: npm ci # postinstall generates the Prisma client
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build -w @bayview/web
