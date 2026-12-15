@@ -231,17 +231,17 @@ Done when
 **Goal:** the core workflow, from outage to resolved incident with alerts.
 
 Tasks
-- [ ] `incidentService.ts` (core): open auto-incident (impact rule, system updates), attach to an existing open incident, recovery → MONITORING, re-failure → INVESTIGATING, manual create, acknowledge, post update, resolve (root cause ≥ 20 chars), MTTA/MTTR helpers.
-- [ ] Wire it into the worker's `runCheck` on service status change.
-- [ ] Notification channels API + Settings page (Discord webhook encrypted at rest; "Send test message"). Notifier: Discord embed (colour + status + link), `NotificationLog`, one retry after 30 s.
-- [ ] Incidents API + pages: list (open first, unacknowledged highlighted), detail (timeline with public/internal labels, ack button, update form with status + visibility, resolve dialog), new manual incident.
-- [ ] Pin unacknowledged incidents on the dashboard.
-- [ ] Tests: incident rules (open / no duplicate / attach / recover / re-fail / resolve validation), the notifier sending the correct payload (mock fetch), the notifier failing without throwing.
+- [x] `incidentService.ts` (core): open auto-incident (impact rule, system updates), attach to an existing open incident, recovery → MONITORING, re-failure → INVESTIGATING, manual create, acknowledge, post update, resolve (root cause ≥ 20 chars), MTTA/MTTR helpers. *(Split in two: the pure rules are in `packages/core/src/incidents/incidentRules.ts`; the database side is `packages/db/src/incidents/incidentService.ts`, because `db` already depends on `core` and core stays pure.)*
+- [x] Wire it into the worker's `runCheck` on service status change.
+- [x] Notification channels API + Settings page (Discord webhook encrypted at rest; "Send test message"). Notifier: Discord embed (colour + status + link), `NotificationLog`, one retry after 30 s. *(The page is Admin → Notifications. Webhook URLs must be on discord.com.)*
+- [x] Incidents API + pages: list (open first, unacknowledged highlighted), detail (timeline with public/internal labels, ack button, update form with status + visibility, resolve dialog), new manual incident. *(Services are picked with checkboxes; a manual incident always starts as Investigating.)*
+- [x] Pin unacknowledged incidents on the dashboard.
+- [x] Tests: incident rules (open / no duplicate / attach / recover / re-fail / resolve validation), the notifier sending the correct payload (mock fetch), the notifier failing without throwing.
 
 Delivers: **US-09, US-10, US-11, US-12, US-13, US-14, US-15**
 
 Done when
-- [ ] Stopping a target opens an incident, a Discord message arrives, you acknowledge and post an update, the target comes back, the incident moves to Monitoring, and you resolve it with a root cause. The whole timeline is visible on the incident page.
+- [x] Stopping a target opens an incident, a Discord message arrives, you acknowledge and post an update, the target comes back, the incident moves to Monitoring, and you resolve it with a root cause. The whole timeline is visible on the incident page. *(15 Dec 2026: verified over HTTP against a throwaway database, with a local stand-in for the Discord webhook. Real Discord and a browser click-through are still to be confirmed by Eric.)*
 
 ---
 
