@@ -51,4 +51,4 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:coverage # fails below 80% on packages/core
-      - run: npm run build -w @bayview/web
+      - run: npm run build # web build + API, worker and seed bundles

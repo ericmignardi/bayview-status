@@ -35,7 +35,11 @@
     "check:once": "npm run check:once -w @bayview/worker --",
     "retention:once": "npm run retention:once -w @bayview/worker",
     "target": "node scripts/test-target.mjs",
-    "db:seed:demo": "npm run seed:demo -w @bayview/db"
+    "db:seed:demo": "npm run seed:demo -w @bayview/db",
+    "build": "npm run build -w @bayview/web && node scripts/build-server.mjs",
+    "start": "concurrently --names api,worker --prefix-colors blue,magenta \"node --env-file-if-exists=.env --enable-source-maps apps/api/dist/server.mjs\" \"node --env-file-if-exists=.env --enable-source-maps apps/worker/dist/index.mjs\"",
+    "demo": "node scripts/demo.mjs",
+    "demo:down": "docker compose -p bayview-demo --profile app down"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -43,6 +47,7 @@
     "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",

@@ -1,16 +1,34 @@
 name: bayview-status
 
+# Development: `npm run db:up` starts only `db` (Postgres on localhost:5433).
+# Demo mode: `npm run demo` runs this file as a separate project (`-p bayview-demo`) with
+# the `app` profile: db + setup (migrate + seed, then exits) + app + worker. A separate
+# project has its own containers and volume, so demo data never mixes with dev or lab data.
+
+x-demo-env: &demo-env # Inside the compose network the database is `db:5432`.
+  DATABASE_URL: postgresql://bayview:bayview@db:5432/bayview_status
+  # This profile *is* demo mode, whatever .env says for local development.
+  DEMO_MODE: 'true'
+  TZ: America/Toronto
+  NODE_ENV: production
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  # Interpolated from .env (`npm run setup:env`); never baked into an image.
+  SESSION_SECRET: ${SESSION_SECRET:-}
+  APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-}
+  PUBLIC_BASE_URL: http://localhost:3000
+
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: bayview
-      POSTGRES_PASSWORD: bayview # local-only dev database; not a real secret
+      POSTGRES_PASSWORD: bayview # local-only database; not a real secret
       POSTGRES_DB: bayview_status
     ports:
       # Bound to localhost only, so the database isn't reachable from the LAN.
-      - '127.0.0.1:5433:5432'
+      # `npm run demo` uses 5434, so the demo and dev databases can run side by side.
+      - '127.0.0.1:${DB_PORT:-5433}:5432'
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
@@ -18,6 +36,49 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  setup:
+    profiles: [app]
+    build: { context: ., dockerfile: docker/Dockerfile, target: setup }
+    environment:
+      <<: *demo-env
+      # The worker reaches the app's own web UI (a real HTTP check) by its service name.
+      DEMO_SELF_URL: http://app:3000/
+    depends_on:
+      db: { condition: service_healthy }
+    restart: 'no'
+
+  app:
+    profiles: [app]
+    build: { context: ., dockerfile: docker/Dockerfile, target: app }
+    environment: *demo-env
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    init: true
+    restart: unless-stopped
+
+  worker:
+    profiles: [app]
+    build: { context: ., dockerfile: docker/Dockerfile, target: worker }
+    environment: *demo-env
+    depends_on:
+      # Started after the app is healthy, so its "Web UI (HTTP)" self-check passes at once.
+      app: { condition: service_healthy }
+    # The ping driver starts child processes; init reaps them.
+    init: true
+    restart: unless-stopped
 
 volumes:
   db-data:

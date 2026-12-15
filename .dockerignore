@@ -1,0 +1,16 @@
+# Never send secrets or local state into an image. .env especially: the Prisma config
+# loads it if present, and demo containers must only use what compose passes in.
+.env
+.env.*
+!.env.example
+scripts/spike-targets.json
+
+.git
+**/node_modules
+**/dist
+**/coverage
+packages/db/src/generated
+playwright-report
+test-results
+docs
+*.log
