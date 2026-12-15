@@ -1,0 +1,351 @@
+# PLAN: Bayview Status
+
+How the app is built: architecture, stack, folder structure and a phased build plan. Story IDs (US-xx) refer to `PRD.md`.
+
+**Total estimate:** about 14 working days at 3–4 h/day. Each phase ends in something you can run.
+
+**Working rule:** at the end of every phase, write a short note in `docs/notes/phase-N.md` explaining in your own words how the pieces you just built work, then commit and push. If you can't explain something, ask Claude Code to walk you through it before moving on.
+
+---
+
+## 1. Architecture
+
+```mermaid
+flowchart LR
+  subgraph Lab["Bayview lab (VMware / Docker Desktop)"]
+    DC01["DC01<br/>DNS · LDAPS"]
+    FW01["FW01 OPNsense<br/>VPN · web UI"]
+    OST["osTicket"]
+    SNIPE["Snipe-IT"]
+  end
+
+  subgraph App["Bayview Status"]
+    W["Worker<br/>scheduler + check drivers<br/>state machine + incidents"]
+    DB[("PostgreSQL 17")]
+    API["API (Fastify)<br/>REST + SSE<br/>serves web build"]
+    WEB["Web (React)<br/>/ status page<br/>/admin staff app"]
+  end
+
+  DISCORD["Discord webhook"]
+
+  W -- "checks" --> DC01 & FW01 & OST & SNIPE
+  W -- "results, status, incidents<br/>+ NOTIFY" --> DB
+  DB -- "LISTEN events" --> API
+  API <--> DB
+  API -- "SSE (staff)<br/>JSON (public)" --> WEB
+  W -- "alerts" --> DISCORD
+  API -- "alerts on human updates" --> DISCORD
+```
+
+**Flow of one check:**
+1. The worker's scheduler sees that monitor M is due and runs its driver (HTTP/TCP/DNS/LDAP/Ping/Simulated) under the concurrency limit and timeout.
+2. The result is saved as a `CheckResult`. The pure state machine (`packages/core`) decides whether M's status changes.
+3. If M's status changes, the worker writes a `StatusEvent`, recomputes the service status, and calls the incident service (open / attach / recover).
+4. The worker sends `NOTIFY bayview_events '{"type":"check.result","monitorId":...}'` (plus `monitor.status` or `incident.changed` when relevant).
+5. The API is listening on `bayview_events` and forwards events to connected staff browsers over SSE. TanStack Query refetches the affected data.
+6. The incident service sends Discord notifications through the notifier (failures logged, one retry).
+
+**Why this shape:**
+- **Separate worker process:** a slow or hung check can never block API requests, and "API vs background worker" is a pattern developer interviewers recognize.
+- **Postgres as the only infrastructure:** LISTEN/NOTIFY replaces Redis or a queue. That means fewer containers, less RAM and less disk, which matters on a 16 GB laptop running VMs.
+- **Pure domain logic in `packages/core`:** the state machine, incident rules and uptime maths have no I/O, so they're easy to unit test and easy to explain.
+- **SSE instead of WebSockets:** updates only go server → browser, SSE reconnects by itself, and it works with plain HTTP and cookies.
+
+---
+
+## 2. Stack and rationale
+
+| Layer | Choice | Why |
+|---|---|---|
+| Runtime | **Node.js 24 LTS**, TypeScript (strict) | One language across API, worker and web; LTS for stability; matches your profile. |
+| Monorepo | **npm workspaces** | Built into npm; no extra tool (pnpm/Turborepo) to learn or install on Windows. |
+| API | **Fastify 5** + `@fastify/cookie`, `@fastify/helmet`, `@fastify/rate-limit`, `@fastify/static` | Fast, typed, built-in schema hooks; a lighter, more modern alternative to Express. |
+| Validation | **Zod** (shared package) | One schema used by both the form and the API; type inference. |
+| Database | **PostgreSQL 17** (Docker) | JSONB for check config/details, LISTEN/NOTIFY, a solid date/time type. |
+| ORM | **Prisma** + `pg` for LISTEN/NOTIFY | Clear schema and migrations, widely listed in job ads. Prisma can't LISTEN, so one raw `pg` client does that. |
+| Passwords | **argon2** (argon2id) | Current recommendation over bcrypt. |
+| Encryption | Node `crypto` AES-256-GCM | No dependency; authenticated encryption. |
+| Check drivers | `undici` (HTTP), `net` (TCP), `dns.promises.Resolver` (DNS), **ldapts** (LDAP), **ping** npm package (ICMP, Windows + Linux) | Standard library where possible. |
+| Concurrency | **p-limit** | Simple concurrency limit; no job queue needed at this size. |
+| Web | **React 19 + Vite**, **React Router**, **TanStack Query**, **Tailwind CSS 4**, **Recharts**, **lucide-react** icons | Mainstream, well documented, fast dev server. Query handles caching and refetch when SSE events arrive. |
+| Logging | **pino** (Fastify's logger) | Structured JSON logs; redaction of secret fields. |
+| Tests | **Vitest** (unit + integration against Postgres), **Playwright** (end to end) | Fast; Vitest matches Vite; Playwright is the current standard. |
+| Lint/format | ESLint (typescript-eslint) + Prettier | Standard. |
+| CI | **GitHub Actions** | Free for public repos; Postgres service container. |
+| Containers | Docker Compose: `db`, `app` (API + built web), `worker` | Demo mode in one command. |
+| Cross-platform scripts | `cross-env`, `concurrently`, Node-based helper scripts (`scripts/*.mjs`) | Works in PowerShell; no bash. |
+
+---
+
+## 3. Folder structure
+
+```
+bayview-status/
+├─ apps/
+│  ├─ api/                    Fastify server
+│  │  ├─ src/
+│  │  │  ├─ server.ts         build app, register plugins, serve web build
+│  │  │  ├─ plugins/          auth (session), csrf, rbac, sse, error handler
+│  │  │  ├─ routes/
+│  │  │  │  ├─ public/        status.ts, incidents.ts       (no auth, filtered data)
+│  │  │  │  └─ staff/         auth, monitors, services, incidents, users,
+│  │  │  │                    notifications, audit, events (SSE), demo
+│  │  │  └─ lib/              events listener (pg LISTEN), audit helper
+│  │  └─ test/
+│  ├─ worker/
+│  │  ├─ src/
+│  │  │  ├─ index.ts          start scheduler, heartbeat, retention job
+│  │  │  ├─ scheduler.ts      due-time tracking, jitter, p-limit, config reload
+│  │  │  ├─ runCheck.ts       driver → save → state machine → incidents → notify
+│  │  │  └─ jobs/retention.ts rollup + purge
+│  │  └─ test/
+│  └─ web/
+│     ├─ src/
+│     │  ├─ public/           StatusPage, PublicIncidentPage
+│     │  ├─ admin/            Dashboard, MonitorDetail, MonitorForm, Incidents,
+│     │  │                    IncidentDetail, Services, Users, Notifications,
+│     │  │                    AuditLog, DemoControls, SignIn
+│     │  ├─ components/       StatusBadge, UptimeBar, Sparkline, Timeline, ...
+│     │  ├─ hooks/            useEvents (SSE → query invalidation), useSession
+│     │  └─ lib/              api client (adds CSRF header), formatters (America/Toronto)
+│     └─ index.html
+├─ packages/
+│  ├─ core/                   pure domain logic + drivers + notifier + incident service
+│  │  ├─ src/
+│  │  │  ├─ status/           stateMachine.ts, serviceStatus.ts
+│  │  │  ├─ incidents/        incidentService.ts (uses db)
+│  │  │  ├─ uptime/           uptime.ts (rollup maths)
+│  │  │  ├─ drivers/          http.ts, tcp.ts, dns.ts, ldap.ts, ping.ts, simulated.ts, index.ts
+│  │  │  ├─ notify/           discord.ts, notifier.ts
+│  │  │  └─ crypto/           secrets.ts (AES-256-GCM)
+│  │  └─ test/
+│  ├─ db/                     prisma/schema.prisma, migrations, client, seed.ts, seed-demo.ts
+│  └─ shared/                 Zod schemas, DTO types, enums (used by web too)
+├─ e2e/                       Playwright tests + config
+├─ docker/                    app.Dockerfile, worker.Dockerfile
+├─ docs/
+│  ├─ architecture.md
+│  ├─ drills/                 DRILL-01 … DRILL-05 write-ups
+│  ├─ notes/                  your per-phase "how it works" notes
+│  ├─ screenshots/
+│  └─ .kickoff-decisions.md
+├─ scripts/                   setup-env.mjs, spike-reachability.mjs
+├─ .github/workflows/ci.yml
+├─ docker-compose.yml
+├─ .env.example
+├─ PRD.md · PLAN.md · README.md · DESIGN-PROMPT.md
+└─ package.json               workspaces + root scripts
+```
+
+---
+
+## 4. Build phases
+
+### Phase 0: Spike and scaffold (about 1 day)
+**Goal:** prove the risky network assumption, then have an empty monorepo that installs, lints and runs.
+
+Tasks
+- [ ] Create the GitHub repo `bayview-status` (public, MIT). Commit the four kickoff docs and `docs/.kickoff-decisions.md`.
+- [ ] Scaffold npm workspaces (`apps/api`, `apps/worker`, `apps/web`, `packages/core`, `packages/db`, `packages/shared`) with a shared `tsconfig.base.json`, ESLint, Prettier and Vitest.
+- [ ] `docker-compose.yml` with the `db` service (Postgres 17, host port 5433, named volume).
+- [ ] `scripts/setup-env.mjs`: copies `.env.example` to `.env` and fills `SESSION_SECRET` and `APP_ENCRYPTION_KEY` with random values.
+- [ ] **Reachability spike** (`scripts/spike-reachability.mjs`): from Windows *and* from a throwaway Node container, try TCP 636 and 53 on DC01, HTTP on osTicket and Snipe-IT, and HTTPS on FW01's LAN address. Record the results in `docs/notes/phase-0.md`. If containers can't reach the lab, nothing changes: lab mode runs natively (already the plan).
+- [ ] Minimal "hello" in api (`GET /api/health`), worker (logs "started") and web (Vite page). `npm run dev` starts all three with `concurrently`.
+- [ ] GitHub Actions `ci.yml`: install, lint, typecheck, test.
+
+Delivers: setup for all stories.
+
+Done when
+- [ ] `npm install`, then `npm run setup:env`, then `npm run db:up`, then `npm run dev` work in PowerShell from a fresh clone.
+- [ ] CI is green on GitHub.
+- [ ] The spike results are written down.
+
+---
+
+### Phase 1: Data model, auth and audit (about 1.5 days)
+**Goal:** the full Prisma schema, sign-in with roles, and an audit trail.
+
+Tasks
+- [ ] Write `schema.prisma` for every entity in PRD §7; first migration.
+- [ ] `packages/db/seed.ts`: admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and the Bayview service groups and services.
+- [ ] Auth plugin: argon2id verify, session row + cookie, 8 h inactivity expiry, sign out, `requireRole('ADMIN')`.
+- [ ] CSRF guard: reject staff POST/PUT/PATCH/DELETE without the `X-Requested-With: bayview-status` header.
+- [ ] Rate limit on `POST /api/auth/sign-in` (5/min/IP).
+- [ ] Users API (list, create, enable/disable, reset password). Audit helper writes `AuditLog` rows. Audit API (filter + paginate).
+- [ ] Web: sign-in page, protected `/admin` layout with nav, Users page, Audit log page.
+- [ ] Tests: auth flow (good/bad password, disabled user, expiry), RBAC (technician gets 403 on admin routes), CSRF guard.
+
+Delivers: **US-01, US-02, US-19**
+
+Done when
+- [ ] You can sign in as the seeded admin, create a technician, sign in as them, and get blocked from Users.
+- [ ] Every action appears in the audit log.
+- [ ] Tests pass in CI (CI uses a Postgres service container).
+
+---
+
+### Phase 2: Check engine (about 2.5 days)
+**Goal:** the worker runs real checks on a schedule and updates monitor status correctly.
+
+Tasks
+- [ ] `packages/core/drivers`: HTTP, TCP, DNS, LDAP, Ping and Simulated, all with the same signature `run(config, secret, timeoutMs) → { ok, latencyMs, message, details }`. HTTPS/LDAPS record cert `validTo` in `details`. Support a CA cert and a TLS servername override.
+- [ ] `packages/core/crypto/secrets.ts`: encrypt/decrypt with AES-256-GCM (random 12-byte IV stored with the ciphertext).
+- [ ] `packages/core/status/stateMachine.ts`: pure function `(monitor, result) → { nextStatus, counters, changed }`. `serviceStatus.ts`: worst-of rule.
+- [ ] Worker scheduler: loads enabled monitors, next-due times with ±10% jitter, p-limit, timeout wrapper, reloads config every 10 s, heartbeat to `AppSetting` every 30 s.
+- [ ] `runCheck.ts`: save `CheckResult`, apply state machine, write `StatusEvent`, NOTIFY events.
+- [ ] CLI `npm run check:once -- --monitor <id>` for debugging a single check.
+- [ ] Tests: state machine table tests (every transition in PRD §4), each driver against local fakes (an HTTP server, a TCP listener, a DNS stub via a mock resolver, an LDAP mock), the timeout path, and a driver throwing an error.
+
+Delivers: **US-08**
+
+Done when
+- [ ] With 3 monitors inserted by seed (the app's own Postgres TCP, `https://example.com`, and a bad port), the worker logs results every interval and statuses settle to UP/UP/DOWN.
+- [ ] Unplugging a target (e.g. `docker stop` a test container) changes UP → DOWN after 2 failures, and back after 2 successes.
+- [ ] `packages/core` coverage is at least 80%.
+
+---
+
+### Phase 3: Staff app: services, monitors and live dashboard (about 2 days)
+**Goal:** an admin can configure everything in the UI and watch it update live.
+
+Tasks
+- [ ] Services and groups API + page (CRUD, reorder, public flag, delete guard).
+- [ ] Monitors API: CRUD with the shared Zod schemas, secrets handled write-only, pause/resume, delete with name confirmation, and `POST /api/monitors/test` ("Test now").
+- [ ] SSE endpoint `GET /api/events` (staff only): API holds a `pg` LISTEN client and fans events out to connections; keep-alive ping every 25 s; auto reconnect.
+- [ ] Web `useEvents` hook: EventSource → invalidate TanStack Query keys.
+- [ ] Dashboard page: grouped monitor rows (status badge, last check, latency, 24 h uptime, sparkline), "Checker offline" banner, empty states.
+- [ ] Monitor form: type picker that shows the fields for that type, inline errors, the "Test now" result panel.
+- [ ] Monitor detail: latency chart (24 h / 7 d), uptime 24 h/7 d/30 d, last 50 results, status-change markers, cert-expiry badge.
+- [ ] Tests: API validation (one invalid case per type), secret never present in GET responses, SSE delivers an event after NOTIFY.
+
+Delivers: **US-03, US-04, US-05, US-06, US-07, US-18**
+
+Done when
+- [ ] You can create a DNS monitor pointed at a public resolver (e.g. `1.1.1.1`), test it, save it, and watch the dashboard update without refreshing.
+- [ ] Stopping the worker shows "Checker offline" within about 2 minutes.
+
+---
+
+### Phase 4: Incidents and Discord alerts (about 2 days)
+**Goal:** the core workflow, from outage to resolved incident with alerts.
+
+Tasks
+- [ ] `incidentService.ts` (core): open auto-incident (impact rule, system updates), attach to an existing open incident, recovery → MONITORING, re-failure → INVESTIGATING, manual create, acknowledge, post update, resolve (root cause ≥ 20 chars), MTTA/MTTR helpers.
+- [ ] Wire it into the worker's `runCheck` on service status change.
+- [ ] Notification channels API + Settings page (Discord webhook encrypted at rest; "Send test message"). Notifier: Discord embed (colour + status + link), `NotificationLog`, one retry after 30 s.
+- [ ] Incidents API + pages: list (open first, unacknowledged highlighted), detail (timeline with public/internal labels, ack button, update form with status + visibility, resolve dialog), new manual incident.
+- [ ] Pin unacknowledged incidents on the dashboard.
+- [ ] Tests: incident rules (open / no duplicate / attach / recover / re-fail / resolve validation), the notifier sending the correct payload (mock fetch), the notifier failing without throwing.
+
+Delivers: **US-09, US-10, US-11, US-12, US-13, US-14, US-15**
+
+Done when
+- [ ] Stopping a target opens an incident, a Discord message arrives, you acknowledge and post an update, the target comes back, the incident moves to Monitoring, and you resolve it with a root cause. The whole timeline is visible on the incident page.
+
+---
+
+### Phase 5: Public status page and retention (about 1.5 days)
+**Goal:** what Bayview staff see, plus keeping the disk in check.
+
+Tasks
+- [ ] Public API (`/api/public/status`, `/api/public/incidents/:id`) with separate DTOs that contain no hosts, IPs, monitor names or raw errors. Add a test that fails if any of those fields appear.
+- [ ] Retention job in the worker (runs at 02:00 local and on startup if missed): rollup into `DailyUptime`, purge raw results older than `RETENTION_DAYS`.
+- [ ] Uptime maths for the 90-day bars and 30-day % (core, unit tested: no-data days, paused periods excluded).
+- [ ] Status page: overall banner, groups → services with status and the 90-day bar (accessible tooltip), active incidents, past 14 days, "Last updated", 30 s polling, responsive down to 360 px.
+- [ ] Public incident page.
+
+Delivers: **US-16, US-17, US-20**
+
+Done when
+- [ ] Opening `/` in a private window (signed out) shows the status page; simulating an outage shows it there within 30 s; nothing internal appears.
+- [ ] The retention job runs and its effect is visible in the DB (raw rows older than the cut-off gone, rollups present).
+
+---
+
+### Phase 6: Demo mode and lab hookup (about 1.5 days)
+**Goal:** reviewers can run it in one command; your real lab is monitored.
+
+Tasks
+- [ ] `seed-demo.ts`: Bayview groups/services, simulated monitors named like the lab, 90 days of `DailyUptime` with a few realistic dips, 3 past incidents with full timelines, demo admin + technician, plus 2 real checks (the app's own Postgres TCP and web HTTP).
+- [ ] Demo controls page (Admin, only when `DEMO_MODE=true`): "Simulate outage" / "End outage" per service; "Demo mode" banner; demo credentials on the sign-in page.
+- [ ] Dockerfiles (multi-stage, non-root user) and compose `app` profile: `db`, `app` (API + web build on :3000), `worker`. `npm run demo` = build + up + migrate + demo seed.
+- [ ] **Lab mode:** run natively on Windows. Add the real monitors through the UI:
+  - DNS: `dc01.bayview.local` A record via `<DC01_IP>`
+  - LDAPS: `ldaps://dc01.bayview.local:636` bind with a **new read-only service account** `svc-status` (don't reuse `svc-opnsense`), lab root CA uploaded
+  - HTTP: osTicket and Snipe-IT URLs (keyword check on the login page)
+  - Ping FW01 WAN `192.0.2.10` + HTTPS OPNsense web UI on `10.10.10.3` (+ TCP 1194 if OpenVPN uses TCP)
+- [ ] Discord: create a free server with an `#it-alerts` channel and a webhook.
+
+Delivers: **US-21** (and exercises every earlier story against real systems)
+
+Done when
+- [ ] On a second machine or after `docker system prune` of this project, `git clone` + `npm run demo` gives a working app at `http://localhost:3000` in under 5 minutes.
+- [ ] All lab monitors are green with the VMs running.
+
+---
+
+### Phase 7: Outage drills, end-to-end tests and polish (about 2 days)
+**Goal:** prove it works, and produce the IT evidence and the README visuals.
+
+Tasks
+- [ ] Run and write up 5 drills in `docs/drills/` (symptom → detection time → alert → triage → root cause → fix → MTTA/MTTR → prevention), with screenshots:
+  - **DRILL-01** Stop the DNS Server service on DC01
+  - **DRILL-02** Stop the osTicket container
+  - **DRILL-03** Disable the OpenVPN server on FW01
+  - **DRILL-04** LDAPS check fails: `svc-status` password expired/changed (or wrong CA), with the difference between a TLS failure and a bind failure shown in the check details
+  - **DRILL-05** Power off DC01: several services go down at once. Document the "alert storm" and why correlation is the first v2 feature.
+- [ ] Playwright end-to-end tests (against demo mode): sign in → simulate outage → incident appears → acknowledge → update → end outage → resolve → status page shows resolved; technician blocked from Users; status page contains no internal hostnames.
+- [ ] Add Playwright to CI (Docker Compose up in CI).
+- [ ] Accessibility pass: keyboard-only run-through, axe check in Playwright, colour-contrast check, reduced motion.
+- [ ] Security pass: secrets never in logs (check pino redaction), headers present, rate limit works, dependencies audited (`npm audit`).
+- [ ] README: screenshots, GIF of the outage → recovery flow, architecture diagram, drill links, "Built with Claude Code" note. `docs/architecture.md`.
+
+Delivers: verification of all stories; portfolio evidence.
+
+Done when
+- [ ] CI is fully green, including end-to-end tests.
+- [ ] 5 drill write-ups are pushed.
+- [ ] The README stands on its own for someone who never runs the app.
+
+---
+
+## 5. Story coverage check
+
+| Story | Phase | | Story | Phase |
+|---|---|---|---|---|
+| US-01 Sign in | 1 | | US-12 Post updates | 4 |
+| US-02 Manage users | 1 | | US-13 Recovery | 4 |
+| US-03 Create/edit monitor | 3 | | US-14 Resolve with root cause | 4 |
+| US-04 Test now | 3 | | US-15 Manual incident | 4 |
+| US-05 Live dashboard | 3 | | US-16 Public status page | 5 |
+| US-06 Monitor detail | 3 | | US-17 Public incident page | 5 |
+| US-07 Pause/resume/delete | 3 | | US-18 Services and groups | 3 |
+| US-08 Scheduled checks | 2 | | US-19 Audit log | 1 |
+| US-09 Automatic incident | 4 | | US-20 Retention | 5 |
+| US-10 Discord alerts | 4 | | US-21 Demo mode | 6 |
+| US-11 Acknowledge | 4 | | | |
+
+---
+
+## 6. Claude Code kickoff prompt (paste at the start of Phase 0)
+
+```
+You're helping me build Bayview Status. Read PRD.md, PLAN.md, README.md and
+docs/.kickoff-decisions.md first; they are the source of truth. Don't add features
+outside the MVP list in PRD §6.
+
+Environment: native Windows 11, PowerShell, Node.js 24 LTS, Docker Desktop. No WSL,
+no bash-only scripts; use cross-env and Node scripts.
+
+Conventions:
+- TypeScript strict everywhere; no `any` without a comment explaining why.
+- Shared Zod schemas in packages/shared; validate every API input.
+- Domain logic in packages/core stays pure and unit-tested.
+- Never log or return secrets; use the secrets helper for anything sensitive.
+- Small commits with conventional-commit messages.
+
+Work on Phase 0 only. Before writing code, list the files you'll create and wait
+for my OK. After each task, tell me how to run and verify it. At the end of the
+phase, explain how the pieces fit together so I can write docs/notes/phase-0.md
+in my own words.
+```
