@@ -210,20 +210,20 @@ Done when
 **Goal:** an admin can configure everything in the UI and watch it update live.
 
 Tasks
-- [ ] Services and groups API + page (CRUD, reorder, public flag, delete guard).
-- [ ] Monitors API: CRUD with the shared Zod schemas, secrets handled write-only, pause/resume, delete with name confirmation, and `POST /api/monitors/test` ("Test now").
-- [ ] SSE endpoint `GET /api/events` (staff only): API holds a `pg` LISTEN client and fans events out to connections; keep-alive ping every 25 s; auto reconnect.
-- [ ] Web `useEvents` hook: EventSource → invalidate TanStack Query keys.
-- [ ] Dashboard page: grouped monitor rows (status badge, last check, latency, 24 h uptime, sparkline), "Checker offline" banner, empty states.
-- [ ] Monitor form: type picker that shows the fields for that type, inline errors, the "Test now" result panel.
-- [ ] Monitor detail: latency chart (24 h / 7 d), uptime 24 h/7 d/30 d, last 50 results, status-change markers, cert-expiry badge.
-- [ ] Tests: API validation (one invalid case per type), secret never present in GET responses, SSE delivers an event after NOTIFY.
+- [x] Services and groups API + page (CRUD, reorder, public flag, delete guard). *(Reorder with move up/down buttons instead of drag.)*
+- [x] Monitors API: CRUD with the shared Zod schemas, secrets handled write-only, pause/resume, delete with name confirmation, and `POST /api/monitors/test` ("Test now").
+- [x] SSE endpoint `GET /api/events` (staff only): API holds a `pg` LISTEN client and fans events out to connections; keep-alive ping every 25 s; auto reconnect.
+- [x] Web `useEvents` hook: EventSource → invalidate TanStack Query keys. *(Batched every 500 ms; refetches everything after a reconnect.)*
+- [x] Dashboard page: grouped monitor rows (status badge, last check, latency, 24 h uptime, sparkline), "Checker offline" banner, empty states. *(Pinning unacknowledged incidents comes with Phase 4.)*
+- [x] Monitor form: type picker that shows the fields for that type, inline errors, the "Test now" result panel.
+- [x] Monitor detail: latency chart (24 h / 7 d), uptime 24 h/7 d/30 d, last 50 results, status-change markers, cert-expiry badge.
+- [x] Tests: API validation (one invalid case per type), secret never present in GET responses, SSE delivers an event after NOTIFY.
 
 Delivers: **US-03, US-04, US-05, US-06, US-07, US-18**
 
 Done when
-- [ ] You can create a DNS monitor pointed at a public resolver (e.g. `1.1.1.1`), test it, save it, and watch the dashboard update without refreshing.
-- [ ] Stopping the worker shows "Checker offline" within about 2 minutes.
+- [x] You can create a DNS monitor pointed at a public resolver (e.g. `1.1.1.1`), test it, save it, and watch the dashboard update without refreshing. *(15 Dec 2026: verified over HTTP through the Vite proxy, including the SSE events; browser click-through to be confirmed by Eric.)*
+- [x] Stopping the worker shows "Checker offline" within about 2 minutes. *(The API reports offline 2 min after the last heartbeat; the dashboard polls every 30 s, so up to about 2.5 min.)*
 
 ---
 
