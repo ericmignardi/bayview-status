@@ -15,8 +15,10 @@ import { authPlugin } from './plugins/auth.js';
 import { csrfPlugin } from './plugins/csrf.js';
 import { errorsPlugin } from './plugins/errors.js';
 import { auditRoutes } from './routes/staff/audit.js';
+import { EventHub } from './lib/events.js';
 import { authRoutes } from './routes/staff/auth.js';
 import { dashboardRoutes } from './routes/staff/dashboard.js';
+import { eventRoutes } from './routes/staff/events.js';
 import { monitorRoutes } from './routes/staff/monitors.js';
 import { serviceRoutes } from './routes/staff/services.js';
 import { userRoutes } from './routes/staff/users.js';
@@ -24,6 +26,12 @@ import { userRoutes } from './routes/staff/users.js';
 export interface AppOptions {
   env: Pick<ServerEnv, 'LOG_LEVEL' | 'SESSION_SECRET' | 'APP_ENCRYPTION_KEY' | 'DEMO_MODE'>;
   prisma: PrismaClient;
+  /**
+   * Database URL for the LISTEN connection behind GET /api/events. Without it the SSE route
+   * isn't registered (most tests don't need it). The hub connects when the app is ready
+   * and disconnects when it closes.
+   */
+  eventsDatabaseUrl?: string;
   /** Override for tests only; production uses the PRD's 5 per minute. */
   signInMaxPerMinute?: number;
   /** Override for tests only: pins the clock used by the dashboard and stats. */
@@ -69,6 +77,12 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   });
 
   dashboardRoutes(app, { prisma, ...(options.now ? { now: options.now } : {}) });
+  if (options.eventsDatabaseUrl) {
+    const hub = new EventHub({ connectionString: options.eventsDatabaseUrl, log: app.log });
+    app.addHook('onReady', () => hub.start());
+    app.addHook('onClose', () => hub.stop());
+    eventRoutes(app, { hub });
+  }
 
   return app;
 }

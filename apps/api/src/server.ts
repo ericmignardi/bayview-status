@@ -13,7 +13,7 @@ try {
 }
 
 const prisma = createPrismaClient(env.DATABASE_URL);
-const app = await buildApp({ env, prisma });
+const app = await buildApp({ env, prisma, eventsDatabaseUrl: env.DATABASE_URL });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {

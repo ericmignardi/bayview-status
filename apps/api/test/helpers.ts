@@ -21,7 +21,9 @@ export function createTestPrisma(): PrismaClient {
 
 export function buildTestApp(
   prisma: PrismaClient,
-  opts: Pick<AppOptions, 'signInMaxPerMinute' | 'check' | 'now'> & { demoMode?: boolean } = {},
+  opts: Pick<AppOptions, 'signInMaxPerMinute' | 'check' | 'now' | 'eventsDatabaseUrl'> & {
+    demoMode?: boolean;
+  } = {},
 ): Promise<FastifyInstance> {
   return buildApp({
     env: { ...testEnv, DEMO_MODE: opts.demoMode ?? false },
@@ -30,6 +32,7 @@ export function buildTestApp(
     signInMaxPerMinute: opts.signInMaxPerMinute ?? 1000,
     ...(opts.check ? { check: opts.check } : {}),
     ...(opts.now ? { now: opts.now } : {}),
+    ...(opts.eventsDatabaseUrl ? { eventsDatabaseUrl: opts.eventsDatabaseUrl } : {}),
   });
 }
 
