@@ -6,10 +6,13 @@ Bayview Status watches the core services of a lab environment for *Bayview Preci
 
 > 🛠️ Built with **Claude Code** from a PRD and phased plan I wrote, then tested against my own home lab. See [`docs/PRD.md`](docs/PRD.md) and [`docs/PLAN.md`](docs/PLAN.md).
 
-<!-- Screenshots and GIF added in Phase 7 -->
-| Public status page | Staff dashboard | Incident timeline |
+![An outage on the Help Desk, from detection to resolution](docs/screenshots/outage-recovery.gif)
+
+*The core workflow in demo mode: a simulated Help Desk outage is detected, acknowledged, explained to staff on the status page, recovers and is resolved with a root cause.*
+
+| Public status page | Staff dashboard during an outage | Resolved incident and timeline |
 |---|---|---|
-| `docs/screenshots/status-page.png` | `docs/screenshots/dashboard.png` | `docs/screenshots/incident.png` |
+| [![Public status page](docs/screenshots/status-page.png)](docs/screenshots/status-page.png) | [![Staff dashboard](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) | [![Incident timeline](docs/screenshots/incident.png)](docs/screenshots/incident.png) |
 
 ---
 
@@ -21,19 +24,27 @@ Bayview Status watches the core services of a lab environment for *Bayview Preci
 - **Public status page:** service groups, 90-day uptime bars and active/past incidents. It never exposes hostnames, IPs or raw errors.
 - **Admin and Technician roles**, audit log of every staff action, secrets encrypted at rest (AES-256-GCM).
 - **Demo mode:** one command, 90 days of realistic history and an outage simulator, so you can see the whole flow without my lab.
-- **Outage drills:** five documented real failures in the lab, written up like help desk tickets ([`docs/drills/`](docs/drills/)).
+- **Outage drills:** five real failures in the lab, written up like help desk tickets ([`docs/drills/`](docs/drills/)): a stopped DNS service, a stopped help desk container, a disabled VPN, an LDAPS bind vs TLS failure, and a powered-off domain controller.
+- **Tested end to end:** Vitest unit and database tests, plus Playwright tests of the outage workflow, roles, the public data boundary and WCAG 2.1 AA (axe, keyboard, reduced motion), run in CI against the Docker demo.
 
 ## Architecture
 
-```
-Worker (scheduler + check drivers + incident rules)
-   │  results, status changes, incidents  ──►  PostgreSQL  ──LISTEN/NOTIFY──►  API (Fastify)
-   │                                                                             │  SSE (staff) / JSON (public)
-   └──► Discord webhook                                                          ▼
-                                                                          Web (React): /  and  /admin
+```mermaid
+flowchart LR
+  LAB["Lab: DC01 · FW01<br/>osTicket · Snipe-IT"]
+  W["Worker<br/>checks · state machine<br/>incident rules"]
+  DB[("PostgreSQL")]
+  API["API (Fastify)<br/>REST · SSE"]
+  WEB["Web (React)<br/>/ and /admin"]
+  DISCORD["Discord"]
+  W -- checks --> LAB
+  W -- "results + NOTIFY" --> DB
+  DB -- LISTEN --> API
+  API -- "SSE / JSON" --> WEB
+  W -- alerts --> DISCORD
 ```
 
-Full diagram and the reasons behind each choice: [`docs/architecture.md`](docs/architecture.md) and [`docs/PLAN.md` §1](docs/PLAN.md).
+Two processes and one database: the worker runs the checks and the incident rules; Postgres stores everything and carries events to the API over LISTEN/NOTIFY; the API streams them to staff browsers. Full diagrams and the reasons behind each choice: [`docs/architecture.md`](docs/architecture.md) and [`docs/PLAN.md` §1](docs/PLAN.md). behind each choice: [`docs/architecture.md`](docs/architecture.md) and [`docs/PLAN.md` §1](docs/PLAN.md).
 
 ## Stack
 
@@ -119,7 +130,8 @@ Run with `npm run dev` (or `npm run build` then `npm start`, which serves the we
 | `npm run lint` / `typecheck` | ESLint / TypeScript |
 | `npm test` | Unit + integration tests (Vitest; `*.db.test.ts` files need `db:up` and use their own test database) |
 | `npm run test:coverage` | Tests plus coverage of `packages/core` (fails below 80%) |
-| `npm run test:e2e` | Playwright end-to-end tests against demo mode |
+| `npm run test:e2e` | Playwright end-to-end tests against demo mode (start it first with `npm run demo`) |
+| `npm run capture -w @bayview/e2e` | Regenerate the README screenshots and GIF from a running demo |
 
 ## Project structure
 
@@ -131,7 +143,7 @@ packages/core   State machine, incident rules, uptime maths, check drivers, noti
 packages/db     Prisma schema, migrations, seeds
 packages/shared Zod schemas and types shared by API and web
 e2e/            Playwright tests
-docs/           Architecture, outage drills, screenshots, build notes
+docs/           Architecture, lab mode, outage drills, security review, screenshots, build notes
 ```
 
 ## Security notes
@@ -140,6 +152,7 @@ docs/           Architecture, outage drills, screenshots, build notes
 - LDAP bind passwords and Discord webhook URLs are encrypted at rest with AES-256-GCM. They are never returned to the browser or written to logs.
 - Public endpoints use separate response shapes that leave out every internal detail (hosts, IPs, monitor names, error messages).
 - Lab checks use a dedicated, read-only AD service account.
+- The Phase 7 security review (log redaction, headers, rate limit, `npm audit`) is in [`docs/security-review.md`](docs/security-review.md).
 
 ## What I'd build next
 
