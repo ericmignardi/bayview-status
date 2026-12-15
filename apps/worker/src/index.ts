@@ -1,7 +1,12 @@
-import { parseServerEnv } from '@bayview/shared';
+import { parseEncryptionKey } from '@bayview/core';
+import { createPrismaClient } from '@bayview/db';
+import { parseServerEnv, type ServerEnv } from '@bayview/shared';
+import { startHeartbeat } from './heartbeat.js';
 import { createLogger } from './logger.js';
+import { runCheck } from './runCheck.js';
+import { Scheduler, loadActiveMonitors } from './scheduler.js';
 
-let env;
+let env: ServerEnv;
 try {
   env = parseServerEnv(process.env);
 } catch (err) {
@@ -12,17 +17,40 @@ try {
 }
 
 const log = createLogger(env.LOG_LEVEL);
-log.info({ concurrency: env.WORKER_CONCURRENCY, demoMode: env.DEMO_MODE }, 'worker started');
+const prisma = createPrismaClient(env.DATABASE_URL);
+const encryptionKey = parseEncryptionKey(env.APP_ENCRYPTION_KEY);
 
-// Placeholder tick at the planned heartbeat cadence. Phase 2 replaces this with the
-// scheduler and writes the heartbeat to AppSetting; for now it keeps the process alive.
-const HEARTBEAT_MS = 30_000;
-const heartbeat = setInterval(() => log.debug('heartbeat'), HEARTBEAT_MS);
+const scheduler = new Scheduler({
+  load: () => loadActiveMonitors(prisma),
+  run: (monitor) => runCheck(monitor, { prisma, encryptionKey, log }),
+  concurrency: env.WORKER_CONCURRENCY,
+  log,
+});
 
+const stopHeartbeat = startHeartbeat(prisma, log);
+await scheduler.start();
+log.info(
+  {
+    concurrency: env.WORKER_CONCURRENCY,
+    demoMode: env.DEMO_MODE,
+    monitors: scheduler.scheduledIds.length,
+  },
+  'worker started',
+);
+
+let stopping = false;
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
-    clearInterval(heartbeat);
-    log.info({ signal }, 'worker stopped');
-    process.exit(0);
+    if (stopping) return;
+    stopping = true;
+    log.info({ signal }, 'worker stopping');
+    stopHeartbeat();
+    void scheduler
+      .stop()
+      .then(() => prisma.$disconnect())
+      .finally(() => {
+        log.info('worker stopped');
+        process.exit(0);
+      });
   });
 }
