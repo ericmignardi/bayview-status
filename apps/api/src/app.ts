@@ -14,12 +14,14 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { authPlugin } from './plugins/auth.js';
 import { csrfPlugin } from './plugins/csrf.js';
 import { errorsPlugin } from './plugins/errors.js';
+import { publicConfigRoutes } from './routes/public/config.js';
 import { publicIncidentRoutes } from './routes/public/incidents.js';
 import { publicStatusRoutes } from './routes/public/status.js';
 import { auditRoutes } from './routes/staff/audit.js';
 import { EventHub } from './lib/events.js';
 import { authRoutes } from './routes/staff/auth.js';
 import { dashboardRoutes } from './routes/staff/dashboard.js';
+import { demoRoutes } from './routes/staff/demo.js';
 import { eventRoutes } from './routes/staff/events.js';
 import { incidentRoutes } from './routes/staff/incidents.js';
 import { monitorRoutes } from './routes/staff/monitors.js';
@@ -100,6 +102,10 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   // Public status page (US-16, US-17): no sign-in, filtered shapes only.
   publicStatusRoutes(app, { prisma, timeZone: env.TZ, ...now });
   publicIncidentRoutes(app, { prisma, ...now });
+  publicConfigRoutes(app, { demoMode: env.DEMO_MODE });
+  // Demo controls only exist in demo mode; otherwise their paths answer 404.
+  if (env.DEMO_MODE) demoRoutes(app, { prisma, ...now });
+
   if (options.eventsDatabaseUrl) {
     const hub = new EventHub({ connectionString: options.eventsDatabaseUrl, log: app.log });
     app.addHook('onReady', () => hub.start());

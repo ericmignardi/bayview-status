@@ -31,6 +31,8 @@ export const auditActionSchema = z.enum([
   'notification_channel.updated',
   'notification_channel.deleted',
   'notification_channel.tested',
+  'demo.outage_started',
+  'demo.outage_ended',
 ]);
 export type AuditAction = z.infer<typeof auditActionSchema>;
 
