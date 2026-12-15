@@ -267,9 +267,9 @@ Done when
 **Goal:** reviewers can run it in one command; your real lab is monitored.
 
 Tasks
-- [ ] `seed-demo.ts`: Bayview groups/services, simulated monitors named like the lab, 90 days of `DailyUptime` with a few realistic dips, 3 past incidents with full timelines, demo admin + technician, plus 2 real checks (the app's own Postgres TCP and web HTTP).
-- [ ] Demo controls page (Admin, only when `DEMO_MODE=true`): "Simulate outage" / "End outage" per service; "Demo mode" banner; demo credentials on the sign-in page.
-- [ ] Dockerfiles (multi-stage, non-root user) and compose `app` profile: `db`, `app` (API + web build on :3000), `worker`. `npm run demo` = build + up + migrate + demo seed.
+- [x] `seed-demo.ts`: Bayview groups/services, simulated monitors named like the lab, 90 days of `DailyUptime` with a few realistic dips, 3 past incidents with full timelines, demo admin + technician, plus 2 real checks (the app's own Postgres TCP and web HTTP). *(Runs once, and only with `DEMO_MODE=true`. The history is planned by a pure function that uses the real incident rules, so seeded timelines read like live ones. The real checks sit under the hidden Internal service.)*
+- [x] Demo controls page (Admin, only when `DEMO_MODE=true`): "Simulate outage" / "End outage" per service; "Demo mode" banner; demo credentials on the sign-in page. *(Outside demo mode the `/api/demo` routes don't exist. `GET /api/public/config` tells the web app.)*
+- [x] Dockerfiles (multi-stage, non-root user) and compose `app` profile: `db`, `app` (API + web build on :3000), `worker`. `npm run demo` = build + up + migrate + demo seed. *(One `docker/Dockerfile` with `setup`, `app` and `worker` targets; a one-shot `setup` service migrates and seeds. The demo runs as its own compose project, `bayview-demo`, with its own database on port 5434. `npm run build` / `npm start` also work natively.)*
 - [ ] **Lab mode:** run natively on Windows. Add the real monitors through the UI:
   - DNS: `dc01.bayview.local` A record via `<DC01_IP>`
   - LDAPS: `ldaps://dc01.bayview.local:636` bind with a **new read-only service account** `svc-status` (don't reuse `svc-opnsense`), lab root CA uploaded
@@ -280,7 +280,7 @@ Tasks
 Delivers: **US-21** (and exercises every earlier story against real systems)
 
 Done when
-- [ ] On a second machine or after `docker system prune` of this project, `git clone` + `npm run demo` gives a working app at `http://localhost:3000` in under 5 minutes.
+- [x] On a second machine or after `docker system prune` of this project, `git clone` + `npm run demo` gives a working app at `http://localhost:3000` in under 5 minutes. *(15 Dec 2026: a fresh `git clone` with no `npm install` and no `.env` came up with all monitors UP; a `--no-cache` image build took 141 s plus 41 s to healthy. Base image downloads come on top on a machine that has never pulled them.)*
 - [ ] All lab monitors are green with the VMs running.
 
 ---
