@@ -61,3 +61,18 @@ export type WorkerEvent = z.infer<typeof workerEventSchema>;
 
 export const heartbeatValueSchema = z.object({ at: z.iso.datetime() });
 export type HeartbeatValue = z.infer<typeof heartbeatValueSchema>;
+
+/** AppSetting key the retention job writes after each run (US-20). */
+export const RETENTION_LAST_RUN_KEY = 'retention.lastRunAt';
+
+/** What the last retention run did; also lets the worker catch up on a missed run. */
+export const retentionRunValueSchema = z.object({
+  at: z.iso.datetime(),
+  /** Raw results from this local day onward are kept ("YYYY-MM-DD"). */
+  cutoffDay: z.string(),
+  /** Monitor-days written to DailyUptime. */
+  rolledUpDays: z.number().int().nonnegative(),
+  /** CheckResult rows deleted. */
+  purgedResults: z.number().int().nonnegative(),
+});
+export type RetentionRunValue = z.infer<typeof retentionRunValueSchema>;
