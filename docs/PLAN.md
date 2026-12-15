@@ -189,20 +189,20 @@ Done when
 **Goal:** the worker runs real checks on a schedule and updates monitor status correctly.
 
 Tasks
-- [ ] `packages/core/drivers`: HTTP, TCP, DNS, LDAP, Ping and Simulated, all with the same signature `run(config, secret, timeoutMs) → { ok, latencyMs, message, details }`. HTTPS/LDAPS record cert `validTo` in `details`. Support a CA cert and a TLS servername override.
-- [ ] `packages/core/crypto/secrets.ts`: encrypt/decrypt with AES-256-GCM (random 12-byte IV stored with the ciphertext).
-- [ ] `packages/core/status/stateMachine.ts`: pure function `(monitor, result) → { nextStatus, counters, changed }`. `serviceStatus.ts`: worst-of rule.
-- [ ] Worker scheduler: loads enabled monitors, next-due times with ±10% jitter, p-limit, timeout wrapper, reloads config every 10 s, heartbeat to `AppSetting` every 30 s.
-- [ ] `runCheck.ts`: save `CheckResult`, apply state machine, write `StatusEvent`, NOTIFY events.
-- [ ] CLI `npm run check:once -- --monitor <id>` for debugging a single check.
-- [ ] Tests: state machine table tests (every transition in PRD §4), each driver against local fakes (an HTTP server, a TCP listener, a DNS stub via a mock resolver, an LDAP mock), the timeout path, and a driver throwing an error.
+- [x] `packages/core/drivers`: HTTP, TCP, DNS, LDAP, Ping and Simulated, all with the same signature `run(config, secret, timeoutMs) → { ok, latencyMs, message, details }`. HTTPS/LDAPS record cert `validTo` in `details`. Support a CA cert and a TLS servername override.
+- [x] `packages/core/crypto/secrets.ts`: encrypt/decrypt with AES-256-GCM (random 12-byte IV stored with the ciphertext).
+- [x] `packages/core/status/stateMachine.ts`: pure function `(monitor, result) → { nextStatus, counters, changed }`. `serviceStatus.ts`: worst-of rule.
+- [x] Worker scheduler: loads enabled monitors, next-due times with ±10% jitter, p-limit, timeout wrapper, reloads config every 10 s, heartbeat to `AppSetting` every 30 s.
+- [x] `runCheck.ts`: save `CheckResult`, apply state machine, write `StatusEvent`, NOTIFY events.
+- [x] CLI `npm run check:once -- --monitor <id>` for debugging a single check.
+- [x] Tests: state machine table tests (every transition in PRD §4), each driver against local fakes (an HTTP server, a TCP listener, a DNS stub via a mock resolver, an LDAP mock), the timeout path, and a driver throwing an error. *(The LDAP mock is a tiny in-process LDAP responder, so the real ldapts client is exercised.)*
 
 Delivers: **US-08**
 
 Done when
-- [ ] With 3 monitors inserted by seed (the app's own Postgres TCP, `https://example.com`, and a bad port), the worker logs results every interval and statuses settle to UP/UP/DOWN.
-- [ ] Unplugging a target (e.g. `docker stop` a test container) changes UP → DOWN after 2 failures, and back after 2 successes.
-- [ ] `packages/core` coverage is at least 80%.
+- [x] With 3 monitors inserted by seed (the app's own Postgres TCP, `https://example.com`, and a bad port), the worker logs results every interval and statuses settle to UP/UP/DOWN. *(`npm run db:seed:checks`, which also adds the test target; verified 15 Dec 2026.)*
+- [x] Unplugging a target (e.g. `docker stop` a test container) changes UP → DOWN after 2 failures, and back after 2 successes. *(Done with `npm run target`, a Node HTTP server, instead of a Docker container.)*
+- [x] `packages/core` coverage is at least 80%. *(96% of statements; CI enforces 80% with `npm run test:coverage`.)*
 
 ---
 
