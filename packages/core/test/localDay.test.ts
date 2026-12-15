@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dayRange, localDay, localHour } from '../src/time/localDay.js';
+import { addDays, dayRange, localDay, localHour, localTimeToUtc } from '../src/time/localDay.js';
 
 const TZ = 'America/Toronto';
 
@@ -47,5 +47,30 @@ describe('dayRange', () => {
     expect(days).toHaveLength(90);
     expect(days[0]).toBe('2026-09-17');
     expect(new Set(days).size).toBe(90);
+  });
+});
+
+describe('localTimeToUtc', () => {
+  it.each([
+    // Winter (EST, UTC−5) and summer (EDT, UTC−4).
+    ['2026-12-15', 9 * 60 + 12, '2026-12-15T14:12:00.000Z'],
+    ['2026-07-01', 0, '2026-07-01T04:00:00.000Z'],
+    // 23:30 on Dec 15 in Toronto is already Dec 16 in UTC.
+    ['2026-12-15', 23 * 60 + 30, '2026-12-16T04:30:00.000Z'],
+    // Days the clocks change (Mar 8 and Nov 1, 2026).
+    ['2026-03-08', 12 * 60, '2026-03-08T16:00:00.000Z'],
+    ['2026-11-01', 12 * 60, '2026-11-01T17:00:00.000Z'],
+  ])('%s + %i min in Toronto is %s', (day, minutes, iso) => {
+    expect(localTimeToUtc(day, minutes, TZ).toISOString()).toBe(iso);
+  });
+
+  it('round-trips with localDay and localHour', () => {
+    const at = localTimeToUtc('2026-09-17', 2 * 60 + 5, TZ);
+    expect(localDay(at, TZ)).toBe('2026-09-17');
+    expect(localHour(at, TZ)).toBe(2);
+  });
+
+  it('works in UTC', () => {
+    expect(localTimeToUtc('2026-12-15', 90, 'UTC').toISOString()).toBe('2026-12-15T01:30:00.000Z');
   });
 });
