@@ -34,7 +34,9 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
  * invalid variable and the problem, but never includes the values (some are secrets).
  */
 export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
-  const result = serverEnvSchema.safeParse(source);
+  // `.env` files turn `KEY=` into an empty string; treat that as "not set" so defaults apply.
+  const cleaned = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''));
+  const result = serverEnvSchema.safeParse(cleaned);
   if (result.success) return result.data;
   const problems = result.error.issues
     .map((issue) => `  - ${issue.path.join('.') || '(root)'}: ${issue.message}`)

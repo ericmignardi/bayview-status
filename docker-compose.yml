@@ -1,0 +1,23 @@
+name: bayview-status
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bayview
+      POSTGRES_PASSWORD: bayview # local-only dev database; not a real secret
+      POSTGRES_DB: bayview_status
+    ports:
+      # Bound to localhost only, so the database isn't reachable from the LAN.
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U bayview -d bayview_status']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:

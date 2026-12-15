@@ -13,6 +13,9 @@
     "apps/*"
   ],
   "scripts": {
+    "setup:env": "node scripts/setup-env.mjs",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",

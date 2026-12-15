@@ -31,6 +31,12 @@ describe('parseServerEnv', () => {
     expect(env.API_PORT).toBe(3000);
   });
 
+  it('treats empty strings from .env as unset', () => {
+    const env = parseServerEnv({ ...valid, ADMIN_PASSWORD: '', API_PORT: '' });
+    expect(env.ADMIN_PASSWORD).toBeUndefined();
+    expect(env.API_PORT).toBe(4000);
+  });
+
   it('rejects an encryption key that is not 32 bytes', () => {
     expect(() =>
       parseServerEnv({ ...valid, APP_ENCRYPTION_KEY: Buffer.alloc(16).toString('base64') }),
