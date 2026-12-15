@@ -51,6 +51,7 @@
   "allowScripts": {
     "esbuild": false,
     "prisma": false,
-    "@prisma/engines": true
+    "@prisma/engines": true,
+    "argon2": false
   }
 }
