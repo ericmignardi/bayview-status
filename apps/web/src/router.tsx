@@ -3,6 +3,7 @@ import { AdminLayout } from './admin/AdminLayout.js';
 import { AuditLog } from './admin/AuditLog.js';
 import { Dashboard } from './admin/Dashboard.js';
 import { AdminOnly } from './admin/Forbidden.js';
+import { MonitorFormPage } from './admin/MonitorForm.js';
 import { Services } from './admin/Services.js';
 import { SignIn } from './admin/SignIn.js';
 import { Users } from './admin/Users.js';
@@ -25,6 +26,22 @@ export const router = createBrowserRouter([
     element: <AdminLayout />,
     children: [
       { index: true, element: <Dashboard /> },
+      {
+        path: 'monitors/new',
+        element: (
+          <AdminOnly title="Add monitor" what="Adding monitors">
+            <MonitorFormPage />
+          </AdminOnly>
+        ),
+      },
+      {
+        path: 'monitors/:id/edit',
+        element: (
+          <AdminOnly title="Edit monitor" what="Editing monitors">
+            <MonitorFormPage />
+          </AdminOnly>
+        ),
+      },
       {
         path: 'services',
         element: (
