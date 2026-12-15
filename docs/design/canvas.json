@@ -1,0 +1,404 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 2560,
+      "title": "Status page · desktop · light · partial outage",
+      "expand": "fill",
+      "page": "public"
+    },
+    {
+      "file": "Status-Desktop-Dark.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 2240,
+      "title": "Status page · desktop · dark · all operational",
+      "expand": "fill",
+      "page": "public"
+    },
+    {
+      "file": "Status-Phone-Light.dc.html",
+      "x": 2720,
+      "y": 0,
+      "w": 390,
+      "h": 2900,
+      "title": "Status page · 390 px · light · partial",
+      "page": "public"
+    },
+    {
+      "file": "Status-Phone-Dark.dc.html",
+      "x": 3190,
+      "y": 0,
+      "w": 390,
+      "h": 3250,
+      "title": "Status page · 390 px · dark · major outage",
+      "page": "public"
+    },
+    {
+      "file": "Status-First-Run.dc.html",
+      "x": 0,
+      "y": 3370,
+      "w": 1280,
+      "h": 1180,
+      "title": "Status page · first run, no data yet",
+      "expand": "fill",
+      "page": "public"
+    },
+    {
+      "file": "Status-Unavailable.dc.html",
+      "x": 1360,
+      "y": 3370,
+      "w": 390,
+      "h": 760,
+      "title": "Status page · API unreachable",
+      "page": "public"
+    },
+    {
+      "file": "Incident-Public-Active.dc.html",
+      "x": 1830,
+      "y": 3370,
+      "w": 1280,
+      "h": 900,
+      "title": "Public incident · active",
+      "expand": "fill",
+      "page": "public"
+    },
+    {
+      "file": "Incident-Public-Resolved.dc.html",
+      "x": 3190,
+      "y": 3370,
+      "w": 390,
+      "h": 1260,
+      "title": "Public incident · resolved · dark",
+      "page": "public"
+    },
+    {
+      "file": "Admin-Dashboard.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1280,
+      "title": "Dashboard · one service down",
+      "expand": "fill",
+      "page": "core"
+    },
+    {
+      "file": "Admin-Dashboard-Dark.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1280,
+      "title": "Dashboard · dark",
+      "expand": "fill",
+      "page": "core"
+    },
+    {
+      "file": "Admin-Dashboard-States.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1280,
+      "title": "Dashboard · states",
+      "page": "core"
+    },
+    {
+      "file": "Admin-Monitor-Detail.dc.html",
+      "x": 0,
+      "y": 1700,
+      "w": 1440,
+      "h": 1400,
+      "title": "Monitor detail · healthy, cert expiring",
+      "expand": "fill",
+      "page": "core"
+    },
+    {
+      "file": "Admin-Monitor-States.dc.html",
+      "x": 1520,
+      "y": 1700,
+      "w": 1440,
+      "h": 1100,
+      "title": "Monitor detail · down / paused / no data",
+      "page": "core"
+    },
+    {
+      "file": "Admin-Monitor-Form.dc.html",
+      "x": 0,
+      "y": 3680,
+      "w": 1440,
+      "h": 1700,
+      "title": "Monitor form · edit LDAP, test passed, validation",
+      "expand": "fill",
+      "page": "core"
+    },
+    {
+      "file": "Admin-Monitor-Form-States.dc.html",
+      "x": 1520,
+      "y": 3680,
+      "w": 1440,
+      "h": 1300,
+      "title": "Monitor form · type fields & test states",
+      "page": "core"
+    },
+    {
+      "file": "Admin-Incident-Detail.dc.html",
+      "x": 0,
+      "y": 5800,
+      "w": 1440,
+      "h": 1400,
+      "title": "Incident detail · active",
+      "expand": "fill",
+      "page": "core"
+    },
+    {
+      "file": "Admin-Incident-Resolved.dc.html",
+      "x": 1520,
+      "y": 5800,
+      "w": 1440,
+      "h": 1240,
+      "title": "Incident detail · resolved, read-only · dark",
+      "expand": "fill",
+      "page": "core"
+    },
+    {
+      "file": "Admin-Sign-In.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Sign in · demo / error / rate-limited",
+      "page": "more"
+    },
+    {
+      "file": "Admin-Incidents.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Incidents list · Open tab",
+      "expand": "fill",
+      "page": "more"
+    },
+    {
+      "file": "Admin-New-Incident.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "New manual incident · drawer",
+      "page": "more"
+    },
+    {
+      "file": "Admin-Resolve-Dialog.dc.html",
+      "x": 0,
+      "y": 1320,
+      "w": 1440,
+      "h": 900,
+      "title": "Resolve incident dialog",
+      "page": "more"
+    },
+    {
+      "file": "Admin-Delete-Monitor.dc.html",
+      "x": 1520,
+      "y": 1320,
+      "w": 1440,
+      "h": 900,
+      "title": "Delete monitor dialog",
+      "page": "more"
+    },
+    {
+      "file": "Admin-Services.dc.html",
+      "x": 3040,
+      "y": 1320,
+      "w": 1440,
+      "h": 900,
+      "title": "Services & groups · edit drawer, blocked delete",
+      "page": "more"
+    },
+    {
+      "file": "Admin-Notifications.dc.html",
+      "x": 0,
+      "y": 2640,
+      "w": 1440,
+      "h": 960,
+      "title": "Notifications · Discord",
+      "expand": "fill",
+      "page": "more"
+    },
+    {
+      "file": "Admin-Users.dc.html",
+      "x": 1520,
+      "y": 2640,
+      "w": 1440,
+      "h": 960,
+      "title": "Users · add-user drawer",
+      "page": "more"
+    },
+    {
+      "file": "Admin-Users-403.dc.html",
+      "x": 3040,
+      "y": 2640,
+      "w": 1440,
+      "h": 960,
+      "title": "Users · technician sees 403",
+      "expand": "fill",
+      "page": "more"
+    },
+    {
+      "file": "Admin-Audit-Log.dc.html",
+      "x": 0,
+      "y": 4020,
+      "w": 1440,
+      "h": 1040,
+      "title": "Audit log · row expanded",
+      "expand": "fill",
+      "page": "more"
+    },
+    {
+      "file": "Admin-Demo-Controls.dc.html",
+      "x": 1520,
+      "y": 4020,
+      "w": 1440,
+      "h": 1040,
+      "title": "Demo controls",
+      "expand": "fill",
+      "page": "more"
+    },
+    {
+      "file": "Components.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2900,
+      "title": "Components & tokens",
+      "page": "components"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t-pub1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 3580,
+      "text": "Public status page — desktop & phone, light & dark",
+      "kind": "title1",
+      "page": "public"
+    },
+    {
+      "id": "t-pub2",
+      "x": 0,
+      "y": 3070,
+      "w": 240,
+      "maxW": 3580,
+      "text": "Public — states & incident page",
+      "kind": "title1",
+      "page": "public"
+    },
+    {
+      "id": "t-c1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Staff app — Dashboard",
+      "kind": "title1",
+      "page": "core"
+    },
+    {
+      "id": "t-c2",
+      "x": 0,
+      "y": 1400,
+      "w": 240,
+      "maxW": 2960,
+      "text": "Monitor detail",
+      "kind": "title1",
+      "page": "core"
+    },
+    {
+      "id": "t-c3",
+      "x": 0,
+      "y": 3380,
+      "w": 240,
+      "maxW": 2960,
+      "text": "Monitor form",
+      "kind": "title1",
+      "page": "core"
+    },
+    {
+      "id": "t-c4",
+      "x": 0,
+      "y": 5500,
+      "w": 240,
+      "maxW": 2960,
+      "text": "Incident detail",
+      "kind": "title1",
+      "page": "core"
+    },
+    {
+      "id": "t-m1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Staff app — sign in, incidents, dialogs",
+      "kind": "title1",
+      "page": "more"
+    },
+    {
+      "id": "t-m2",
+      "x": 0,
+      "y": 2340,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Configuration",
+      "kind": "title1",
+      "page": "more"
+    },
+    {
+      "id": "t-m3",
+      "x": 0,
+      "y": 3720,
+      "w": 240,
+      "maxW": 2960,
+      "text": "Audit & demo",
+      "kind": "title1",
+      "page": "more"
+    },
+    {
+      "id": "t-k1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Components & tokens",
+      "kind": "title1",
+      "page": "components"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "public"
+  },
+  "pages": [
+    {
+      "id": "public",
+      "name": "Public status page"
+    },
+    {
+      "id": "core",
+      "name": "Staff · core screens"
+    },
+    {
+      "id": "more",
+      "name": "Staff · remaining screens"
+    },
+    {
+      "id": "components",
+      "name": "Components"
+    }
+  ]
+}

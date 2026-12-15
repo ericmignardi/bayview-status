@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Monitor detail states</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--ac)}a:hover{color:var(--ac-h)}
+.root{font-family:Inter,system-ui,sans-serif;color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased;box-sizing:border-box;font-size:14px;line-height:1.45;container-type:inline-size}
+.root *,.root *::before,.root *::after{box-sizing:border-box}
+.root h1,.root h2,.root h3,.root h4,.root p{margin:0}
+.t-light{--bg:#F3F5F7;--sf:#FFFFFF;--sf2:#F0F3F6;--sf3:#E4E9EE;--bd:#D5DCE3;--bd2:#B4BFCA;--tx:#16202A;--tx2:#44515D;--tx3:#5A6774;--ac:#2F5F8A;--ac-h:#234A6D;--ac-bg:#E5EDF5;--on-ac:#FFFFFF;--focus:#2F5F8A;--g:#1C7543;--g-bg:#E2F2E8;--g-bar:#2E9A5B;--a:#855700;--a-bg:#FCF0D2;--a-bar:#B57800;--r:#B3261E;--r-bg:#FBE8E6;--r-bar:#CF3A2D;--b:#1F5DA8;--b-bg:#E4EDF9;--n:#56636F;--n-bg:#E9EDF1;--nd:#7A8694;--scrim:rgba(14,20,26,.45);--tipbg:#16202A;--tiptx:#FFFFFF;--sh:0 1px 2px rgba(16,24,32,.06),0 1px 3px rgba(16,24,32,.05);--sh2:0 12px 32px rgba(16,24,32,.18)}
+.t-dark{--bg:#0E1318;--sf:#151C23;--sf2:#1B242D;--sf3:#25303B;--bd:#2B3641;--bd2:#43505D;--tx:#E4E9EE;--tx2:#B0BBC6;--tx3:#95A1AD;--ac:#86B4E0;--ac-h:#A6CAEE;--ac-bg:#1A2B3C;--on-ac:#0E1318;--focus:#86B4E0;--g:#5CCB93;--g-bg:#13301F;--g-bar:#43B57B;--a:#E9B350;--a-bg:#35290F;--a-bar:#D29A2E;--r:#F48A80;--r-bg:#3A1B18;--r-bar:#E5625A;--b:#8DBCF2;--b-bg:#172A42;--n:#A0ACB8;--n-bg:#222C36;--nd:#6E7A87;--scrim:rgba(0,0,0,.6);--tipbg:#E4E9EE;--tiptx:#0E1318;--sh:0 1px 2px rgba(0,0,0,.4);--sh2:0 12px 32px rgba(0,0,0,.55)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.92em;font-variant-ligatures:none}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.muted{color:var(--tx3)}.tx2{color:var(--tx2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.fr{outline:2px solid var(--focus);outline-offset:2px}
+.bdg{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 6px;border-radius:999px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap}
+.bdg .ic{width:14px;height:14px;stroke-width:2.2}
+.bdg-lg{font-size:13px;padding:4px 11px 4px 8px}
+.bdg-lg .ic{width:16px;height:16px}
+.k-g{color:var(--g);background:var(--g-bg)}.k-a{color:var(--a);background:var(--a-bg)}.k-r{color:var(--r);background:var(--r-bg)}.k-b{color:var(--b);background:var(--b-bg)}.k-n{color:var(--n);background:var(--n-bg)}.k-ac{color:var(--ac);background:var(--ac-bg)}
+.chip{display:inline-flex;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;line-height:16px;padding:1px 6px;border:1px solid var(--bd);border-radius:4px;color:var(--tx2);background:var(--sf2);letter-spacing:.02em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 13px;border-radius:6px;font:600 13px/1 Inter,system-ui,sans-serif;border:1px solid var(--bd2);background:var(--sf);color:var(--tx);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--sf2);color:var(--tx)}
+.btn .ic{width:15px;height:15px}
+.btn-p{background:var(--ac);border-color:var(--ac);color:var(--on-ac)}.btn-p:hover{background:var(--ac-h);border-color:var(--ac-h);color:var(--on-ac)}
+.btn-d{color:var(--r);border-color:var(--r);background:transparent}.btn-d:hover{background:var(--r-bg);color:var(--r)}
+.btn-dp{background:var(--r-bar);border-color:var(--r-bar);color:#fff}
+.btn-g{border-color:transparent;background:transparent;color:var(--tx2)}
+.btn-sm{height:28px;padding:0 10px;font-size:12px}
+.btn-lg{height:44px;padding:0 18px;font-size:14px}
+.btn[disabled],.btn.dis{opacity:.5;cursor:not-allowed}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--sh)}
+.bar{display:flex;gap:2px;height:30px;align-items:stretch}
+.seg{flex:1 1 0;min-width:0;border:0;padding:0;margin:0;border-radius:2px;cursor:default;position:relative;font:inherit}
+.s-g{background:var(--g-bar)}.s-a{background:var(--a-bar)}.s-r{background:var(--r-bar)}.s-n{background:transparent;box-shadow:inset 0 0 0 1px var(--nd)}
+.seg:hover{filter:brightness(.82)}
+.seg:hover::after,.seg:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--tipbg);color:var(--tiptx);font:500 12px/1.3 Inter,sans-serif;padding:6px 9px;border-radius:6px;z-index:5;pointer-events:none}
+.tip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--tipbg);color:var(--tiptx);font:500 12px/1.35 Inter,sans-serif;padding:8px 10px;border-radius:7px;z-index:6;text-align:left;box-shadow:var(--sh2);display:flex;flex-direction:column;gap:2px}
+.tip::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--tipbg)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.lbl{font-size:13px;font-weight:600;color:var(--tx)}
+.hint{font-size:12px;color:var(--tx3)}
+.err{font-size:12px;color:var(--r);display:flex;gap:5px;align-items:center;font-weight:500}
+.inp{height:36px;border:1px solid var(--bd2);border-radius:6px;background:var(--sf);color:var(--tx);padding:0 10px;font:400 13px Inter,sans-serif;width:100%}
+.inp.mono{font-family:'JetBrains Mono',monospace;font-size:12.5px}
+.inp.bad{border-color:var(--r);box-shadow:0 0 0 1px var(--r)}
+textarea.inp{height:auto;padding:9px 10px;line-height:1.45;resize:vertical}
+select.inp{appearance:auto}
+.sw{position:relative;display:inline-flex;width:36px;height:20px;border-radius:999px;background:var(--bd2);border:0;padding:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sw[aria-checked="true"]{background:var(--ac)}.sw[aria-checked="true"]::after{left:18px}
+.t-dark .sw::after{background:#E4E9EE}.t-dark .sw[aria-checked="true"]::after{background:#0E1318}
+.seg-ctl{display:inline-flex;border:1px solid var(--bd2);border-radius:7px;padding:2px;background:var(--sf2);gap:2px}
+.seg-ctl button{height:28px;padding:0 12px;border:0;border-radius:5px;background:transparent;color:var(--tx2);font:600 12px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.seg-ctl button[aria-pressed="true"],.seg-ctl button[aria-selected="true"]{background:var(--sf);color:var(--tx);box-shadow:var(--sh);outline:1px solid var(--bd)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}
+.tbl th{position:sticky;top:0;z-index:1;background:var(--sf2);text-align:left;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--tx3);padding:8px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--bd);vertical-align:middle;white-space:nowrap}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:var(--sf2)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.live td{animation:flash 1.8s ease-out 1;background:var(--ac-bg)}
+@keyframes flash{0%{background:var(--ac-bg)}100%{background:var(--ac-bg)}}
+@media (prefers-reduced-motion: reduce){.live td{animation:none}.skel{animation:none!important}}
+.skel{background:var(--sf3);border-radius:4px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+.shell{display:flex;flex-wrap:wrap;align-items:stretch;min-height:100%}
+.side{flex:1 1 232px;max-width:232px;background:var(--sf);border-right:1px solid var(--bd);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}
+.nav{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.nav a{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:6px;color:var(--tx2);text-decoration:none;font-weight:500;font-size:13px}
+.nav a:hover{background:var(--sf2);color:var(--tx)}
+.nav a[aria-current="page"]{background:var(--ac-bg);color:var(--ac);font-weight:600}
+.nav .cnt{margin-left:auto;font-size:11px;font-weight:700;min-width:20px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.navh{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);padding:14px 10px 6px}
+.bnr{display:flex;align-items:center;gap:10px;padding:8px 24px;font-size:13px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.bnr-demo{background:var(--sf3);color:var(--tx)}
+.bnr-warn{background:var(--a-bg);color:var(--tx)}
+.bnr-warn .ic{color:var(--a)}
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--bd);background:var(--sf);flex-wrap:wrap}
+.crumb{font-size:12px;color:var(--tx3);display:flex;gap:6px;align-items:center}
+.crumb a{color:var(--tx3);text-decoration:none}.crumb a:hover{color:var(--ac)}
+.content{padding:20px 24px 32px;display:flex;flex-direction:column;gap:18px}
+.h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:14px;font-weight:700}
+.sec-l{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.stat{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.stat .v{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:13px}
+.kv dt{color:var(--tx3)}.kv dd{margin:0;min-width:0}
+.scrim{position:absolute;inset:0;background:var(--scrim)}
+.dialog{position:absolute;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh2);display:flex;flex-direction:column}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:440px;background:var(--sf);border-left:1px solid var(--bd);box-shadow:var(--sh2);display:flex;flex-direction:column}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--bd)}
+.dbody{padding:18px 20px;display:flex;flex-direction:column;gap:16px;flex:1;overflow:auto}
+.dfoot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--bd)}
+.callout{display:flex;gap:10px;padding:12px 14px;border-radius:8px;font-size:13px;align-items:flex-start}
+.callout .ic{margin-top:2px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:40px 24px}
+.empty .eic{width:44px;height:44px;border-radius:50%;background:var(--sf2);display:flex;align-items:center;justify-content:center;color:var(--tx3);border:1px solid var(--bd)}
+.toast{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:8px;background:var(--tipbg);color:var(--tiptx);font-size:13px;box-shadow:var(--sh2)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd)}
+.tabs button{height:38px;padding:0 12px;border:0;background:transparent;color:var(--tx2);font:600 13px Inter,sans-serif;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--tx);border-bottom-color:var(--ac)}
+.tabs .n{font-size:11px;padding:0 6px;border-radius:9px;background:var(--sf3);color:var(--tx2);line-height:18px}
+.handle{width:28px;height:28px;border:0;background:transparent;color:var(--tx3);display:inline-flex;align-items:center;justify-content:center;cursor:grab;border-radius:5px;padding:0}
+.ibtn{width:32px;height:32px;border:1px solid transparent;background:transparent;color:var(--tx2);display:inline-flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;padding:0}
+.ibtn:hover{background:var(--sf2);border-color:var(--bd)}
+@container (max-width: 760px){.side{max-width:none;flex-basis:100%;border-right:0;border-bottom:1px solid var(--bd);flex-direction:row;flex-wrap:wrap}.side .nav{flex-direction:row;flex-wrap:wrap}.navh,.side .who{display:none}.content{padding:16px}.topbar{padding:12px 16px}.bnr{padding:8px 16px}}
+</style>
+</helmet>
+<div class="root t-light" style="width: 1440px; min-height: 1100px; position: relative; overflow: hidden; ">
+<div style="padding: 32px; display: flex; flex-direction: column; gap: 28px; background: var(--bg)">
+<div style="display: flex; flex-direction: column; gap: 12px"><p class="sec-l">Currently down · error is the first thing you read</p><div class="card" style="padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 520px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="bdg bdg-lg k-r"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 2.8h7.6L21.2 8.2v7.6L15.8 21.2H8.2L2.8 15.8V8.2z"></path><path d="M9.3 9.3l5.4 5.4M14.7 9.3l-5.4 5.4"></path></svg>Down</span><h2 style="font-size: 22px; font-weight: 700; letter-spacing: -.01em">LDAPS bind on DC01</h2><span class="chip">LDAP</span></div>
+<p class="mono" style="font-size: 13px">ldaps://dc01.bayview.internal:636</p>
+<p class="muted" style="font-size: 12px">Sign-in &amp; Accounts · every 60 s · timeout 10 s · down after 2 fails · up after 2 passes · last check 6 s ago</p></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6M14 9v6"></path></svg>Pause</button><a class="btn" href="Admin-Monitor-Form.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>Edit</a><a class="btn btn-d" href="Admin-Delete-Monitor.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M9.5 6.5V4h5v2.5M6.5 6.5l1 14h9l1-14"></path></svg>Delete</a></div></div><div class="callout k-r" role="alert" style="border: 1px solid var(--r); align-items: flex-start"><svg class="ic" viewBox="0 0 24 24" style="width: 20px; height: 20px" aria-hidden="true"><path d="M8.2 2.8h7.6L21.2 8.2v7.6L15.8 21.2H8.2L2.8 15.8V8.2z"></path><path d="M9.3 9.3l5.4 5.4M14.7 9.3l-5.4 5.4"></path></svg><div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><strong style="color: var(--tx); font-size: 14px">Bind failing since 10:58 AM · 4 failed checks in a row</strong>
+<p class="mono" style="font-size: 14px; color: var(--r)">connect ETIMEDOUT 10.10.10.10:636</p>
+<p class="tx2" style="font-size: 13px">Timed out after 10,000 ms. Opened <a href="Admin-Incident-Resolved.dc.html">Sign-in &amp; Accounts outage</a> automatically.</p></div></div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px"><div class="card stat"><span class="muted" style="font-size: 12px; font-weight: 600">Uptime · 24 h</span><span class="v">98.89%</span><span class="muted" style="font-size: 12px">16 min down so far</span></div><div class="card stat"><span class="muted" style="font-size: 12px; font-weight: 600">Uptime · 7 d</span><span class="v">99.84%</span><span class="muted" style="font-size: 12px"></span></div><div class="card stat"><span class="muted" style="font-size: 12px; font-weight: 600">Uptime · 30 d</span><span class="v">99.96%</span><span class="muted" style="font-size: 12px"></span></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><p class="sec-l">Paused</p><div class="card" style="padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 520px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="bdg bdg-lg k-n"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6M14 9v6"></path></svg>Paused</span><h2 style="font-size: 22px; font-weight: 700; letter-spacing: -.01em">LDAPS bind on DC01</h2><span class="chip">LDAP</span></div>
+<p class="mono" style="font-size: 13px">ldaps://dc01.bayview.internal:636</p>
+<p class="muted" style="font-size: 12px">Sign-in &amp; Accounts · every 60 s · timeout 10 s · down after 2 fails · up after 2 passes · paused · no checks running</p></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>Resume</button><a class="btn" href="Admin-Monitor-Form.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>Edit</a><a class="btn btn-d" href="Admin-Delete-Monitor.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M9.5 6.5V4h5v2.5M6.5 6.5l1 14h9l1-14"></path></svg>Delete</a></div></div><div class="callout k-n" style="border: 1px solid var(--bd)"><svg class="ic" viewBox="0 0 24 24" style="width: 18px; height: 18px" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6M14 9v6"></path></svg><div><strong style="color: var(--tx)">Paused by Eric M. on Dec 14 at 4:02 PM.</strong> <span class="tx2">No checks run, and this monitor doesn't count toward uptime or service status until you resume it.</span></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><p class="sec-l">No data yet</p><div class="card" style="padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 520px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="bdg bdg-lg k-n"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5.2l3.2 2"></path></svg>Pending</span><h2 style="font-size: 22px; font-weight: 700; letter-spacing: -.01em">LDAPS bind on DC01</h2><span class="chip">LDAP</span></div>
+<p class="mono" style="font-size: 13px">ldaps://dc01.bayview.internal:636</p>
+<p class="muted" style="font-size: 12px">Sign-in &amp; Accounts · every 60 s · timeout 10 s · down after 2 fails · up after 2 passes · first check in about 40 s</p></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 9v6M14 9v6"></path></svg>Pause</button><a class="btn" href="Admin-Monitor-Form.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>Edit</a><a class="btn btn-d" href="Admin-Delete-Monitor.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M9.5 6.5V4h5v2.5M6.5 6.5l1 14h9l1-14"></path></svg>Delete</a></div></div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px"><div class="card stat"><span class="muted" style="font-size: 12px; font-weight: 600">Uptime · 24 h</span><span class="v">—</span><span class="muted" style="font-size: 12px">No checks yet</span></div><div class="card stat"><span class="muted" style="font-size: 12px; font-weight: 600">Uptime · 7 d</span><span class="v">—</span><span class="muted" style="font-size: 12px"></span></div><div class="card stat"><span class="muted" style="font-size: 12px; font-weight: 600">Uptime · 30 d</span><span class="v">—</span><span class="muted" style="font-size: 12px"></span></div></div><div class="card empty" style="padding: 28px"><span class="eic"><svg class="ic" viewBox="0 0 24 24" style="width: 22px; height: 22px" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5.2l3.2 2"></path></svg></span><h3 style="font-size: 15px; font-weight: 700">Waiting for the first check</h3><p class="tx2">Results usually appear within 60 seconds. The certificate card appears after the first successful bind.</p></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
