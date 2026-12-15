@@ -5,7 +5,7 @@ import {
   type CheckOutcome,
   type MonitorCheckInput,
 } from '@bayview/core';
-import type { PrismaClient } from '@bayview/db';
+import { createDispatcher, type NotificationDispatcher, type PrismaClient } from '@bayview/db';
 import type { HealthResponse, ServerEnv } from '@bayview/shared';
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
@@ -20,11 +20,15 @@ import { authRoutes } from './routes/staff/auth.js';
 import { dashboardRoutes } from './routes/staff/dashboard.js';
 import { eventRoutes } from './routes/staff/events.js';
 import { monitorRoutes } from './routes/staff/monitors.js';
+import { notificationRoutes } from './routes/staff/notifications.js';
 import { serviceRoutes } from './routes/staff/services.js';
 import { userRoutes } from './routes/staff/users.js';
 
 export interface AppOptions {
-  env: Pick<ServerEnv, 'LOG_LEVEL' | 'SESSION_SECRET' | 'APP_ENCRYPTION_KEY' | 'DEMO_MODE'>;
+  env: Pick<
+    ServerEnv,
+    'LOG_LEVEL' | 'SESSION_SECRET' | 'APP_ENCRYPTION_KEY' | 'DEMO_MODE' | 'PUBLIC_BASE_URL'
+  >;
   prisma: PrismaClient;
   /**
    * Database URL for the LISTEN connection behind GET /api/events. Without it the SSE route
@@ -38,6 +42,8 @@ export interface AppOptions {
   now?: () => Date;
   /** Override for tests only: replaces the real check drivers behind "Test now". */
   check?: (input: MonitorCheckInput) => Promise<CheckOutcome>;
+  /** Override for tests only: a dispatcher with a fake fetch. */
+  dispatcher?: NotificationDispatcher;
 }
 
 /** Builds the Fastify app without starting it, so tests can use `app.inject()`. */
@@ -68,10 +74,18 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   authRoutes(app, { prisma, signInMaxPerMinute: options.signInMaxPerMinute ?? 5 });
   userRoutes(app, { prisma });
   auditRoutes(app, { prisma });
+  const encryptionKey = parseEncryptionKey(env.APP_ENCRYPTION_KEY);
+  // Alerts for people's actions (manual incidents, public updates, resolve) are sent from
+  // the API; the worker sends the automatic ones (PLAN §1 diagram).
+  const dispatcher =
+    options.dispatcher ??
+    createDispatcher({ prisma, encryptionKey, publicBaseUrl: env.PUBLIC_BASE_URL, log: app.log });
+
   serviceRoutes(app, { prisma });
+  notificationRoutes(app, { prisma, encryptionKey, dispatcher });
   monitorRoutes(app, {
     prisma,
-    encryptionKey: parseEncryptionKey(env.APP_ENCRYPTION_KEY),
+    encryptionKey,
     demoMode: env.DEMO_MODE,
     ...(options.check ? { check: options.check } : {}),
   });

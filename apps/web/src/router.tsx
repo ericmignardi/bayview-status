@@ -5,6 +5,7 @@ import { Dashboard } from './admin/Dashboard.js';
 import { AdminOnly } from './admin/Forbidden.js';
 import { MonitorDetail } from './admin/MonitorDetail.js';
 import { MonitorFormPage } from './admin/MonitorForm.js';
+import { Notifications } from './admin/Notifications.js';
 import { Services } from './admin/Services.js';
 import { SignIn } from './admin/SignIn.js';
 import { Users } from './admin/Users.js';
@@ -49,6 +50,14 @@ export const router = createBrowserRouter([
         element: (
           <AdminOnly title="Services & groups" what="Managing services">
             <Services />
+          </AdminOnly>
+        ),
+      },
+      {
+        path: 'notifications',
+        element: (
+          <AdminOnly title="Notifications" what="Managing notifications">
+            <Notifications />
           </AdminOnly>
         ),
       },

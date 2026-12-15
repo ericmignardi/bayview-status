@@ -1,5 +1,15 @@
-import { SESSION_COOKIE_NAME, hashPassword } from '@bayview/core';
-import { createPrismaClient, type PrismaClient } from '@bayview/db';
+import {
+  SESSION_COOKIE_NAME,
+  hashPassword,
+  parseEncryptionKey,
+  type FetchLike,
+} from '@bayview/core';
+import {
+  createDispatcher,
+  createPrismaClient,
+  type NotificationDispatcher,
+  type PrismaClient,
+} from '@bayview/db';
 import { CSRF_HEADER, CSRF_HEADER_VALUE, parseServerEnv, type Role } from '@bayview/shared';
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { buildApp, type AppOptions } from '../src/app.js';
@@ -21,7 +31,10 @@ export function createTestPrisma(): PrismaClient {
 
 export function buildTestApp(
   prisma: PrismaClient,
-  opts: Pick<AppOptions, 'signInMaxPerMinute' | 'check' | 'now' | 'eventsDatabaseUrl'> & {
+  opts: Pick<
+    AppOptions,
+    'signInMaxPerMinute' | 'check' | 'now' | 'eventsDatabaseUrl' | 'dispatcher'
+  > & {
     demoMode?: boolean;
   } = {},
 ): Promise<FastifyInstance> {
@@ -33,6 +46,8 @@ export function buildTestApp(
     ...(opts.check ? { check: opts.check } : {}),
     ...(opts.now ? { now: opts.now } : {}),
     ...(opts.eventsDatabaseUrl ? { eventsDatabaseUrl: opts.eventsDatabaseUrl } : {}),
+    // Never the real network: tests that check deliveries pass their own fake fetch.
+    dispatcher: opts.dispatcher ?? createTestDispatcher(prisma),
   });
 }
 
@@ -85,4 +100,19 @@ export async function signInCookie(app: FastifyInstance, email: string): Promise
   const cookie = res.cookies.find((c) => c.name === SESSION_COOKIE_NAME);
   if (!cookie) throw new Error('no session cookie set');
   return `${cookie.name}=${cookie.value}`;
+}
+
+/** A dispatcher whose fetch is fake (default: Discord accepts everything) and retries fast. */
+export function createTestDispatcher(
+  prisma: PrismaClient,
+  fetch: FetchLike = () => Promise.resolve({ ok: true, status: 204 }),
+): NotificationDispatcher {
+  return createDispatcher({
+    prisma,
+    encryptionKey: parseEncryptionKey(testEnv.APP_ENCRYPTION_KEY),
+    publicBaseUrl: testEnv.PUBLIC_BASE_URL,
+    log: { warn: () => undefined },
+    fetch,
+    retryDelayMs: 5,
+  });
 }

@@ -1,5 +1,5 @@
 import type { SessionUser } from '@bayview/shared';
-import { Boxes, LayoutGrid, LogOut, ScrollText, Users } from 'lucide-react';
+import { Bell, Boxes, LayoutGrid, LogOut, ScrollText, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { ROLE_LABEL } from '../components/Badges.js';
@@ -75,6 +75,9 @@ export function AdminLayout() {
               <ul className="nav">
                 <NavItem to="/admin/services" icon={icon(Boxes)}>
                   Services
+                </NavItem>
+                <NavItem to="/admin/notifications" icon={icon(Bell)}>
+                  Notifications
                 </NavItem>
                 <NavItem to="/admin/users" icon={icon(Users)}>
                   Users
