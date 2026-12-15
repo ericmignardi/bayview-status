@@ -13,7 +13,8 @@
     "migrate:deploy": "prisma migrate deploy",
     "seed": "tsx --env-file-if-exists=../../.env src/seed.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "seed:checks": "tsx --env-file-if-exists=../../.env src/seed-checks.ts"
+    "seed:checks": "tsx --env-file-if-exists=../../.env src/seed-checks.ts",
+    "seed:demo": "tsx --env-file-if-exists=../../.env src/seed-demo.ts"
   },
   "dependencies": {
     "@bayview/core": "^0.1.0",

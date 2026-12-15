@@ -13,3 +13,4 @@ export * from './dashboard.js';
 export * from './incidents.js';
 export * from './notifications.js';
 export * from './publicStatus.js';
+export * from './demo.js';

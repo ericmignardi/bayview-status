@@ -57,6 +57,13 @@ export async function seedBase(
     adminCreated = true;
   }
 
+  return { adminCreated, ...(await seedServices(prisma)) };
+}
+
+/** Creates any missing Bayview group or service (shared by the base and demo seeds). */
+export async function seedServices(
+  prisma: Pick<PrismaClient, 'serviceGroup' | 'service'>,
+): Promise<{ groupsCreated: number; servicesCreated: number }> {
   let groupsCreated = 0;
   let servicesCreated = 0;
   for (const [groupIndex, group] of BAYVIEW_SERVICE_GROUPS.entries()) {
@@ -76,5 +83,5 @@ export async function seedBase(
     }
   }
 
-  return { adminCreated, groupsCreated, servicesCreated };
+  return { groupsCreated, servicesCreated };
 }

@@ -53,21 +53,7 @@ export async function seedChecks(
   prisma: PrismaClient,
   options: { databaseUrl: string },
 ): Promise<SeedChecksResult> {
-  const group = await prisma.serviceGroup.upsert({
-    where: { name: SELF_CHECK_GROUP },
-    create: { name: SELF_CHECK_GROUP, sortOrder: 99 },
-    update: {},
-  });
-  const service = await prisma.service.upsert({
-    where: { name: SELF_CHECK_SERVICE },
-    create: {
-      name: SELF_CHECK_SERVICE,
-      description: 'Checks the status app runs on itself. Not shown on the status page.',
-      groupId: group.id,
-      isPublic: false,
-    },
-    update: {},
-  });
+  const service = await ensureSelfCheckService(prisma);
 
   let created = 0;
   const monitors: SeedChecksResult['monitors'] = [];
@@ -82,4 +68,26 @@ export async function seedChecks(
     monitors.push({ id: row.id, name: row.name, type: row.type });
   }
   return { created, monitors };
+}
+
+/** The hidden Internal group and self-check service (also used by the demo seed). */
+export async function ensureSelfCheckService(
+  prisma: Pick<PrismaClient, 'serviceGroup' | 'service'>,
+): Promise<{ id: string }> {
+  const group = await prisma.serviceGroup.upsert({
+    where: { name: SELF_CHECK_GROUP },
+    create: { name: SELF_CHECK_GROUP, sortOrder: 99 },
+    update: {},
+  });
+  return prisma.service.upsert({
+    where: { name: SELF_CHECK_SERVICE },
+    create: {
+      name: SELF_CHECK_SERVICE,
+      description: 'Checks the status app runs on itself. Not shown on the status page.',
+      groupId: group.id,
+      isPublic: false,
+    },
+    update: {},
+    select: { id: true },
+  });
 }
