@@ -145,20 +145,20 @@ bayview-status/
 **Goal:** prove the risky network assumption, then have an empty monorepo that installs, lints and runs.
 
 Tasks
-- [ ] Create the GitHub repo `bayview-status` (public, MIT). Commit the four kickoff docs and `docs/.kickoff-decisions.md`.
-- [ ] Scaffold npm workspaces (`apps/api`, `apps/worker`, `apps/web`, `packages/core`, `packages/db`, `packages/shared`) with a shared `tsconfig.base.json`, ESLint, Prettier and Vitest.
-- [ ] `docker-compose.yml` with the `db` service (Postgres 17, host port 5433, named volume).
-- [ ] `scripts/setup-env.mjs`: copies `.env.example` to `.env` and fills `SESSION_SECRET` and `APP_ENCRYPTION_KEY` with random values.
-- [ ] **Reachability spike** (`scripts/spike-reachability.mjs`): from Windows *and* from a throwaway Node container, try TCP 636 and 53 on DC01, HTTP on osTicket and Snipe-IT, and HTTPS on FW01's LAN address. Record the results in `docs/notes/phase-0.md`. If containers can't reach the lab, nothing changes: lab mode runs natively (already the plan).
-- [ ] Minimal "hello" in api (`GET /api/health`), worker (logs "started") and web (Vite page). `npm run dev` starts all three with `concurrently`.
-- [ ] GitHub Actions `ci.yml`: install, lint, typecheck, test.
+- [x] Create the GitHub repo `bayview-status` (public, MIT). Commit the four kickoff docs and `docs/.kickoff-decisions.md`.
+- [x] Scaffold npm workspaces (`apps/api`, `apps/worker`, `apps/web`, `packages/core`, `packages/db`, `packages/shared`) with a shared `tsconfig.base.json`, ESLint, Prettier and Vitest.
+- [x] `docker-compose.yml` with the `db` service (Postgres 17, host port 5433, named volume).
+- [x] `scripts/setup-env.mjs`: copies `.env.example` to `.env` and fills `SESSION_SECRET` and `APP_ENCRYPTION_KEY` with random values.
+- [x] **Reachability spike** (`scripts/spike-reachability.mjs`): from Windows *and* from a throwaway Node container, try TCP 636 and 53 on DC01, HTTP on osTicket and Snipe-IT, and HTTPS on FW01's LAN address. Record the results in `docs/notes/phase-0.md`. If containers can't reach the lab, nothing changes: lab mode runs natively (already the plan). *(15 Dec 2026: lab was powered off, so the result is inconclusive; re-run `npm run spike` and `npm run spike:docker` before Phase 6.)*
+- [x] Minimal "hello" in api (`GET /api/health`), worker (logs "started") and web (Vite page). `npm run dev` starts all three with `concurrently`.
+- [x] GitHub Actions `ci.yml`: install, lint, typecheck, test.
 
 Delivers: setup for all stories.
 
 Done when
-- [ ] `npm install`, then `npm run setup:env`, then `npm run db:up`, then `npm run dev` work in PowerShell from a fresh clone.
-- [ ] CI is green on GitHub.
-- [ ] The spike results are written down.
+- [x] `npm install`, then `npm run setup:env`, then `npm run db:up`, then `npm run dev` work in PowerShell from a fresh clone.
+- [x] CI is green on GitHub.
+- [x] The spike results are written down (see `docs/notes/phase-0.md`; re-run with the lab up before Phase 6).
 
 ---
 
