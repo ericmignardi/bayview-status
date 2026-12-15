@@ -2,6 +2,7 @@ import { parseEncryptionKey } from '@bayview/core';
 import { createDispatcher, createPrismaClient } from '@bayview/db';
 import { parseServerEnv, type ServerEnv } from '@bayview/shared';
 import { startHeartbeat } from './heartbeat.js';
+import { startRetentionJob } from './jobs/retention.js';
 import { createLogger } from './logger.js';
 import { runCheck } from './runCheck.js';
 import { Scheduler, loadActiveMonitors } from './scheduler.js';
@@ -35,11 +36,20 @@ const scheduler = new Scheduler({
 });
 
 const stopHeartbeat = startHeartbeat(prisma, log);
+// Rolls up and purges old results at 02:00 local, and on startup if last night's run was missed.
+const stopRetention = startRetentionJob({
+  prisma,
+  log,
+  retentionDays: env.RETENTION_DAYS,
+  timeZone: env.TZ,
+});
 await scheduler.start();
 log.info(
   {
     concurrency: env.WORKER_CONCURRENCY,
     demoMode: env.DEMO_MODE,
+    retentionDays: env.RETENTION_DAYS,
+    timeZone: env.TZ,
     monitors: scheduler.scheduledIds.length,
   },
   'worker started',
@@ -55,8 +65,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     stopping = true;
     log.info({ signal }, 'worker stopping');
     stopHeartbeat();
-    void scheduler
-      .stop()
+    void Promise.all([scheduler.stop(), stopRetention()])
       // Give alerts already being sent a moment to finish (a pending 30 s retry is dropped).
       .then(() => Promise.race([dispatcher.idle(), sleep(SHUTDOWN_GRACE_MS)]))
       .then(() => prisma.$disconnect())

@@ -33,6 +33,7 @@
     "spike:docker": "node scripts/spike-docker.mjs",
     "lint": "eslint .",
     "check:once": "npm run check:once -w @bayview/worker --",
+    "retention:once": "npm run retention:once -w @bayview/worker",
     "target": "node scripts/test-target.mjs"
   },
   "devDependencies": {

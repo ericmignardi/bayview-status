@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "check:once": "tsx --env-file-if-exists=../../.env src/cli/checkOnce.ts"
+    "check:once": "tsx --env-file-if-exists=../../.env src/cli/checkOnce.ts",
+    "retention:once": "tsx --env-file-if-exists=../../.env src/cli/retentionOnce.ts"
   },
   "dependencies": {
     "@bayview/core": "^0.1.0",
