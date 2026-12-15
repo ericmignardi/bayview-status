@@ -10,6 +10,7 @@ import { csrfPlugin } from './plugins/csrf.js';
 import { errorsPlugin } from './plugins/errors.js';
 import { auditRoutes } from './routes/staff/audit.js';
 import { authRoutes } from './routes/staff/auth.js';
+import { serviceRoutes } from './routes/staff/services.js';
 import { userRoutes } from './routes/staff/users.js';
 
 export interface AppOptions {
@@ -47,6 +48,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   authRoutes(app, { prisma, signInMaxPerMinute: options.signInMaxPerMinute ?? 5 });
   userRoutes(app, { prisma });
   auditRoutes(app, { prisma });
+  serviceRoutes(app, { prisma });
 
   return app;
 }
