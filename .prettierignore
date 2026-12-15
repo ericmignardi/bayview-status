@@ -7,3 +7,5 @@ docs/design
 # Hand-written docs: not auto-formatted
 /*.md
 docs
+packages/db/src/generated
+packages/db/prisma/migrations

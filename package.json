@@ -17,6 +17,11 @@
     "setup:env": "node scripts/setup-env.mjs",
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose down",
+    "db:generate": "npm run generate -w @bayview/db",
+    "db:migrate": "npm run migrate -w @bayview/db --",
+    "db:migrate:deploy": "npm run migrate:deploy -w @bayview/db",
+    "db:seed": "npm run seed -w @bayview/db --",
+    "postinstall": "npm run db:generate",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -40,7 +45,12 @@
     "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"
   },
+  "overrides": {
+    "effect": "^3.22.6"
+  },
   "allowScripts": {
-    "esbuild": false
+    "esbuild": false,
+    "prisma": false,
+    "@prisma/engines": true
   }
 }

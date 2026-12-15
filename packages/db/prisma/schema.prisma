@@ -1,0 +1,295 @@
+// Bayview Status data model (PRD §7).
+// Conventions: every timestamp is timestamptz (stored in UTC); ids are UUIDv7 (time-ordered)
+// except CheckResult, which is a BIGSERIAL because it is the high-volume table.
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- enums
+// Mirrored as Zod enums in packages/shared/src/enums.ts (a test keeps them in step).
+
+enum Role {
+  ADMIN
+  TECHNICIAN
+}
+
+enum MonitorType {
+  HTTP
+  TCP
+  DNS
+  LDAP
+  PING
+  SIMULATED
+}
+
+enum MonitorStatus {
+  PENDING
+  UP
+  DOWN
+  PAUSED
+}
+
+enum IncidentStatus {
+  INVESTIGATING
+  IDENTIFIED
+  MONITORING
+  RESOLVED
+}
+
+enum IncidentImpact {
+  MINOR
+  MAJOR
+}
+
+enum IncidentSource {
+  AUTO
+  MANUAL
+}
+
+enum NotificationChannelType {
+  DISCORD
+}
+
+enum NotificationEvent {
+  OPENED
+  UPDATED
+  RESOLVED
+  TEST
+}
+
+// ---------------------------------------------------------------- accounts
+
+model User {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  email        String    @unique // stored lower-case (normalised by the Zod schema)
+  name         String
+  passwordHash String
+  role         Role      @default(TECHNICIAN)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  lastLoginAt  DateTime? @db.Timestamptz(3)
+
+  sessions              Session[]
+  auditLogs             AuditLog[]
+  incidentsCreated      Incident[]       @relation("IncidentCreatedBy")
+  incidentsAcknowledged Incident[]       @relation("IncidentAcknowledgedBy")
+  incidentUpdates       IncidentUpdate[]
+}
+
+/// `id` is the SHA-256 (hex) of the random token in the cookie, never the token itself,
+/// so a copy of this table can't be used to hijack sessions.
+model Session {
+  id         String   @id
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  lastSeenAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------- services and monitors
+
+model ServiceGroup {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  name      String    @unique
+  sortOrder Int       @default(0)
+  services  Service[]
+}
+
+model Service {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  groupId     String       @db.Uuid
+  group       ServiceGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  name        String       @unique
+  description String       @default("")
+  isPublic    Boolean      @default(true)
+  sortOrder   Int          @default(0)
+
+  monitors  Monitor[]
+  incidents IncidentService[]
+
+  @@index([groupId, sortOrder])
+}
+
+model Monitor {
+  id                   String        @id @default(uuid(7)) @db.Uuid
+  serviceId            String        @db.Uuid
+  // Restrict: a service with monitors can't be deleted (US-18).
+  service              Service       @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  name                 String
+  type                 MonitorType
+  intervalSec          Int           @default(60)
+  timeoutMs            Int           @default(10000)
+  failureThreshold     Int           @default(2)
+  recoveryThreshold    Int           @default(2)
+  /// Type-specific settings, validated by the shared Zod schema. Never contains secrets.
+  config               Json          @default("{}")
+  /// AES-256-GCM ciphertext (IV + tag + data) of the bind password, if any.
+  secretEnc            Bytes?
+  enabled              Boolean       @default(true)
+  status               MonitorStatus @default(PENDING)
+  consecutiveFailures  Int           @default(0)
+  consecutiveSuccesses Int           @default(0)
+  lastCheckedAt        DateTime?     @db.Timestamptz(3)
+  lastStatusChangeAt   DateTime?     @db.Timestamptz(3)
+  createdAt            DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime      @updatedAt @db.Timestamptz(3)
+
+  results      CheckResult[]
+  statusEvents StatusEvent[]
+  dailyUptime  DailyUptime[]
+
+  @@index([serviceId])
+}
+
+model CheckResult {
+  id        BigInt   @id @default(autoincrement())
+  monitorId String   @db.Uuid
+  monitor   Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  checkedAt DateTime @default(now()) @db.Timestamptz(3)
+  ok        Boolean
+  latencyMs Int
+  message   String   @default("")
+  details   Json     @default("{}")
+
+  @@index([monitorId, checkedAt(sort: Desc)])
+  @@index([checkedAt])
+}
+
+model StatusEvent {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  monitorId  String        @db.Uuid
+  monitor    Monitor       @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  fromStatus MonitorStatus
+  toStatus   MonitorStatus
+  at         DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([monitorId, at])
+}
+
+model DailyUptime {
+  monitorId    String   @db.Uuid
+  monitor      Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  day          DateTime @db.Date
+  totalChecks  Int
+  okChecks     Int
+  avgLatencyMs Int
+
+  @@id([monitorId, day])
+}
+
+// ---------------------------------------------------------------- incidents
+
+model Incident {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  title            String
+  status           IncidentStatus @default(INVESTIGATING)
+  impact           IncidentImpact
+  source           IncidentSource
+  startedAt        DateTime       @default(now()) @db.Timestamptz(3)
+  acknowledgedAt   DateTime?      @db.Timestamptz(3)
+  acknowledgedById String?        @db.Uuid
+  acknowledgedBy   User?          @relation("IncidentAcknowledgedBy", fields: [acknowledgedById], references: [id], onDelete: SetNull)
+  resolvedAt       DateTime?      @db.Timestamptz(3)
+  rootCause        String?
+  createdById      String?        @db.Uuid
+  createdBy        User?          @relation("IncidentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  services         IncidentService[]
+  updates          IncidentUpdate[]
+  notificationLogs NotificationLog[]
+
+  @@index([status])
+  @@index([startedAt])
+}
+
+model IncidentService {
+  incidentId String   @db.Uuid
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  serviceId  String   @db.Uuid
+  service    Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([incidentId, serviceId])
+  @@index([serviceId])
+}
+
+model IncidentUpdate {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  incidentId String         @db.Uuid
+  incident   Incident       @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  status     IncidentStatus
+  message    String
+  isPublic   Boolean        @default(true)
+  /// null = written by the system
+  authorId   String?        @db.Uuid
+  author     User?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([incidentId, createdAt])
+}
+
+// ---------------------------------------------------------------- notifications
+
+model NotificationChannel {
+  id            String                  @id @default(uuid(7)) @db.Uuid
+  type          NotificationChannelType @default(DISCORD)
+  name          String
+  /// AES-256-GCM ciphertext of the webhook URL.
+  webhookUrlEnc Bytes
+  enabled       Boolean                 @default(true)
+  createdAt     DateTime                @default(now()) @db.Timestamptz(3)
+
+  logs NotificationLog[]
+}
+
+model NotificationLog {
+  id         String              @id @default(uuid(7)) @db.Uuid
+  channelId  String              @db.Uuid
+  channel    NotificationChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  incidentId String?             @db.Uuid
+  incident   Incident?           @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+  event      NotificationEvent
+  ok         Boolean
+  error      String?
+  sentAt     DateTime            @default(now()) @db.Timestamptz(3)
+
+  @@index([channelId, sentAt])
+}
+
+// ---------------------------------------------------------------- operations
+
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  /// null for actions without a signed-in user (e.g. a failed sign-in)
+  userId     String?  @db.Uuid
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  details    Json     @default("{}")
+  ip         String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+}
+
+/// Small key/value store, e.g. worker.heartbeatAt, retention.lastRunAt.
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
