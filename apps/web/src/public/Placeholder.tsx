@@ -1,11 +1,12 @@
 import { healthResponseSchema, type HealthResponse } from '@bayview/shared';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 
 type HealthState =
   { kind: 'loading' } | { kind: 'ok'; data: HealthResponse } | { kind: 'error'; message: string };
 
-/** Phase 0 placeholder: proves the web → API wiring through the Vite proxy. */
-export function App() {
+/** Stands in for the public status page (Phase 5); proves the web → API wiring. */
+export function Placeholder() {
   const [health, setHealth] = useState<HealthState>({ kind: 'loading' });
 
   useEffect(() => {
@@ -33,7 +34,10 @@ export function App() {
       }}
     >
       <h1>Bayview Status</h1>
-      <p>Phase 0 scaffold. The status page and staff app arrive in later phases.</p>
+      <p>The public status page arrives in a later phase.</p>
+      <p>
+        <Link to="/admin">Staff sign-in →</Link>
+      </p>
       <p role="status" aria-live="polite">
         {health.kind === 'loading' && 'Checking API…'}
         {health.kind === 'ok' &&

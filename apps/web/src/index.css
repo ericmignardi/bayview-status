@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/600.css';
+/* Component classes from the design (.btn, .card, .tbl, .drawer, ...). */
+@import './styles/design.css' layer(components);
+
+/* Expose the design tokens to Tailwind, e.g. `text-tx3`, `bg-sf2`, `border-bd`. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-sf: var(--sf);
+  --color-sf2: var(--sf2);
+  --color-sf3: var(--sf3);
+  --color-bd: var(--bd);
+  --color-bd2: var(--bd2);
+  --color-tx: var(--tx);
+  --color-tx2: var(--tx2);
+  --color-tx3: var(--tx3);
+  --color-ac: var(--ac);
+  --color-ac-bg: var(--ac-bg);
+  --color-g: var(--g);
+  --color-a: var(--a);
+  --color-r: var(--r);
+  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer components {
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  /* The design positions overlays inside an artboard; in the app they cover the viewport. */
+  .scrim {
+    position: fixed;
+    z-index: 40;
+  }
+  .drawer {
+    position: fixed;
+    z-index: 50;
+    max-width: 100vw;
+  }
+  .shell {
+    flex: 1;
+  }
+}

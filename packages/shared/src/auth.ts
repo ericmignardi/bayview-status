@@ -31,4 +31,4 @@ export type MeResponse = z.infer<typeof meResponseSchema>;
 /** Shown for a wrong email, wrong password or disabled account alike (US-01). */
 export const INVALID_CREDENTIALS_MESSAGE = 'Email or password is incorrect';
 export const SIGN_IN_RATE_LIMIT_MESSAGE =
-  'Too many sign-in attempts. Wait a minute, then try again.';
+  'Too many sign-in attempts. Wait about a minute, then try again.';
