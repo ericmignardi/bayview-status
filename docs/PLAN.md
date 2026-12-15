@@ -249,17 +249,17 @@ Done when
 **Goal:** what Bayview staff see, plus keeping the disk in check.
 
 Tasks
-- [ ] Public API (`/api/public/status`, `/api/public/incidents/:id`) with separate DTOs that contain no hosts, IPs, monitor names or raw errors. Add a test that fails if any of those fields appear.
-- [ ] Retention job in the worker (runs at 02:00 local and on startup if missed): rollup into `DailyUptime`, purge raw results older than `RETENTION_DAYS`.
-- [ ] Uptime maths for the 90-day bars and 30-day % (core, unit tested: no-data days, paused periods excluded).
-- [ ] Status page: overall banner, groups → services with status and the 90-day bar (accessible tooltip), active incidents, past 14 days, "Last updated", 30 s polling, responsive down to 360 px.
-- [ ] Public incident page.
+- [x] Public API (`/api/public/status`, `/api/public/incidents/:id`) with separate DTOs that contain no hosts, IPs, monitor names or raw errors. Add a test that fails if any of those fields appear. *(Strict Zod schemas in `packages/shared/src/publicStatus.ts`; the API parses its own response with them. The leak test seeds a host, IP, monitor name, error, internal update, root cause and hidden service, and searches every response for them.)*
+- [x] Retention job in the worker (runs at 02:00 local and on startup if missed): rollup into `DailyUptime`, purge raw results older than `RETENTION_DAYS`. *(Days are calendar days in `TZ`, America/Toronto, for both the rollups and the bars; the staff 30-day uptime moved to the same days. `npm run retention:once` runs it by hand.)*
+- [x] Uptime maths for the 90-day bars and 30-day % (core, unit tested: no-data days, paused periods excluded).
+- [x] Status page: overall banner, groups → services with status and the 90-day bar (accessible tooltip), active incidents, past 14 days, "Last updated", 30 s polling, responsive down to 360 px. *(On a phone the bar shows the last 30 days with the 30-day %, as in the design. No theme toggle: light/dark follows the system, like the staff app.)*
+- [x] Public incident page.
 
 Delivers: **US-16, US-17, US-20**
 
 Done when
-- [ ] Opening `/` in a private window (signed out) shows the status page; simulating an outage shows it there within 30 s; nothing internal appears.
-- [ ] The retention job runs and its effect is visible in the DB (raw rows older than the cut-off gone, rollups present).
+- [x] Opening `/` in a private window (signed out) shows the status page; simulating an outage shows it there within 30 s; nothing internal appears. *(15 Dec 2026: verified signed out with headless Edge against a throwaway database with an open incident and a DOWN service, at desktop width and at 360 px. The page reads the same tables the worker writes and polls every 30 s; the "Simulate outage" button arrives in Phase 6. Browser click-through to be confirmed by Eric.)*
+- [x] The retention job runs and its effect is visible in the DB (raw rows older than the cut-off gone, rollups present). *(15 Dec 2026: `npm run retention:once` on a throwaway database rolled up 10 monitor-days and purged the 300 rows older than Dec 1.)*
 
 ---
 

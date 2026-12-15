@@ -92,7 +92,7 @@ Run with `npm run dev` (or `npm run build` then `npm start`) natively on Windows
 | `WORKER_CONCURRENCY` | | `10` | Max checks running at once |
 | `RETENTION_DAYS` | | `14` | Days of raw check results kept before rollup and purge |
 | `LOG_LEVEL` | | `info` | pino log level |
-| `TZ` | | `America/Toronto` | Display time zone for the retention schedule |
+| `TZ` | | `America/Toronto` | Bayview's time zone: the calendar days on the uptime bars and the 02:00 retention run |
 | `TEST_DATABASE_URL` | | `postgresql://bayview:bayview@localhost:5433/bayview_status_test` | Separate database for `npm test`; created and migrated automatically |
 
 ## Scripts
@@ -110,6 +110,7 @@ Run with `npm run dev` (or `npm run build` then `npm start`) natively on Windows
 | `npm run target` | Tiny HTTP server on 127.0.0.1:8089; stop and start it to watch a monitor go DOWN and UP |
 | `npm run demo` / `demo:down` | Full Docker demo up / down |
 | `npm run check:once -- --monitor <id>` | Run one check and print the result (debugging; stores nothing) |
+| `npm run retention:once` | Run the retention job now (roll up and purge old results); the worker runs it by itself at 02:00 |
 | `npm run lint` / `typecheck` | ESLint / TypeScript |
 | `npm test` | Unit + integration tests (Vitest; `*.db.test.ts` files need `db:up` and use their own test database) |
 | `npm run test:coverage` | Tests plus coverage of `packages/core` (fails below 80%) |
