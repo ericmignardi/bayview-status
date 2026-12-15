@@ -76,7 +76,7 @@ npm run dev            # API :4000, worker, web :5173 (proxied to the API)
 Open **http://localhost:5173**.
 
 ### Lab mode
-Run with `npm run dev` (or `npm run build` then `npm start`, which serves the web app from the API on `API_PORT`) natively on Windows, so the worker reaches the VMware lab network through the host. Add the lab monitors in **Admin → Monitors**. For LDAPS, upload the lab's root CA certificate and use a dedicated read-only service account. See `docs/drills/` for the lab setup used.
+Run with `npm run dev` (or `npm run build` then `npm start`, which serves the web app from the API on `API_PORT`) natively on Windows, so the worker reaches the VMware lab network through the host. Add the lab monitors in **Admin → Monitors**. For LDAPS, upload the lab's root CA certificate and use a dedicated read-only service account. The step-by-step setup, with every monitor's settings, is in [`docs/lab-mode.md`](docs/lab-mode.md).
 
 ---
 
