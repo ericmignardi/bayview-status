@@ -66,6 +66,7 @@ export function SignIn() {
     <main className="flex flex-1 items-center justify-center p-4">
       <div className="card flex w-full max-w-[400px] flex-col gap-5 p-7">
         <div className="flex flex-col gap-3">
+          <h1 className="sr-only">Staff sign-in</h1>
           <Logo subtitle="Staff sign-in" />
           <p className="tx2">Sign in to monitor systems and work incidents.</p>
         </div>

@@ -25,7 +25,7 @@ export function PublicLayout({
     <div className="pub">
       <div className="pwrap">
         <header className="phead">
-          <Link to="/" className="text-tx no-underline" aria-label="Bayview Status home">
+          <Link to="/" className="text-tx no-underline">
             <Logo subtitle="Bayview Precision Fabrication" />
           </Link>
         </header>

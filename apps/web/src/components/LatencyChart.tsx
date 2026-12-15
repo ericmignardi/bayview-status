@@ -47,7 +47,12 @@ export function LatencyChart({ series }: { series: LatencySeriesResponse }) {
   return (
     <div aria-hidden="true" style={{ width: '100%', height: 240 }}>
       <ResponsiveContainer>
-        <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+        {/* Hidden from assistive tech: the same numbers are under "View as table". */}
+        <LineChart
+          data={data}
+          margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+          accessibilityLayer={false}
+        >
           <CartesianGrid stroke="var(--bd)" vertical={false} />
           <XAxis
             dataKey="t"

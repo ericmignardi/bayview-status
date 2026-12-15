@@ -93,6 +93,12 @@ a {
 a:hover {
   color: var(--ac-h);
 }
+/* Links inside running text are underlined, not told apart by colour alone (WCAG 1.4.1).
+   Navigation, buttons and whole-card links keep their own styles. */
+:where(p, dd, .tx2, .muted, .bnr, .pfoot, .callout, .mono) a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .root {
   font-family: 'Inter Variable', Inter, system-ui, sans-serif;
   color: var(--tx);
@@ -545,6 +551,15 @@ select.inp {
   }
   .skel {
     animation: none !important;
+  }
+  /* Safety net (WCAG 2.3.3): nothing added later may move either. */
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 .skel {
