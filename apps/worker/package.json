@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "@bayview/core": "^0.1.0",
+    "@bayview/db": "^0.1.0",
     "@bayview/shared": "^0.1.0",
+    "p-limit": "^7.3.3",
     "pino": "^10.4.0"
   }
 }
