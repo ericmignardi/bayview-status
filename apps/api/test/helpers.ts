@@ -2,7 +2,7 @@ import { SESSION_COOKIE_NAME, hashPassword } from '@bayview/core';
 import { createPrismaClient, type PrismaClient } from '@bayview/db';
 import { CSRF_HEADER, CSRF_HEADER_VALUE, parseServerEnv, type Role } from '@bayview/shared';
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
-import { buildApp } from '../src/app.js';
+import { buildApp, type AppOptions } from '../src/app.js';
 
 /** A valid env for tests: fixed fake secrets, the test database, silent logs. */
 export const testEnv = parseServerEnv({
@@ -21,10 +21,15 @@ export function createTestPrisma(): PrismaClient {
 
 export function buildTestApp(
   prisma: PrismaClient,
-  opts: { signInMaxPerMinute?: number } = {},
+  opts: Pick<AppOptions, 'signInMaxPerMinute' | 'check'> & { demoMode?: boolean } = {},
 ): Promise<FastifyInstance> {
-  // Most tests sign in many times; only the rate-limit test uses the real limit.
-  return buildApp({ env: testEnv, prisma, signInMaxPerMinute: opts.signInMaxPerMinute ?? 1000 });
+  return buildApp({
+    env: { ...testEnv, DEMO_MODE: opts.demoMode ?? false },
+    prisma,
+    // Most tests sign in many times; only the rate-limit test uses the real limit.
+    signInMaxPerMinute: opts.signInMaxPerMinute ?? 1000,
+    ...(opts.check ? { check: opts.check } : {}),
+  });
 }
 
 /** Empties every table (keeps the migrations table). */
