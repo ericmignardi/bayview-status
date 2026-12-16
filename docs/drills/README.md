@@ -7,7 +7,7 @@ only on the demo's simulated ones.
 
 | Drill | Failure | What it shows | Status |
 |---|---|---|---|
-| [DRILL-01](DRILL-01-dns-service-stopped.md) | DNS Server service stopped on DC01 | DNS check fails while the server itself is still up | Not run yet |
+| [DRILL-01](DRILL-01-dns-service-stopped.md) | DNS Server service stopped on DC01 | DNS check fails while the server itself is still up | ✅ 16 Dec 2026: detected in 1 min 45 s |
 | [DRILL-02](DRILL-02-osticket-container-stopped.md) | osTicket container stopped | Keyword HTTP check, help desk outage on the status page | Not run yet |
 | [DRILL-03](DRILL-03-openvpn-disabled.md) | OpenVPN server disabled on FW01 | What the checks can and can't see on a firewall | Not run yet |
 | [DRILL-04](DRILL-04-ldaps-bind-failure.md) | LDAPS: wrong password, then wrong CA | A bind failure and a TLS failure look different in the check details | Not run yet |
