@@ -18,6 +18,20 @@ try {
 }
 
 const log = createLogger(env.LOG_LEVEL);
+
+// Last line of defence (PRD §8 reliability). Every known path catches its own errors; these
+// catch a future bug. A stray rejected promise only failed its own piece of work, so log it
+// and keep checking. An exception nothing caught leaves the process in an unknown state, so
+// log it and exit: Docker restarts the worker (`restart: unless-stopped`), and natively the
+// dashboard shows "Checker offline" once the heartbeat is 2 minutes old.
+process.on('unhandledRejection', (reason) => {
+  log.error({ err: reason }, 'unhandled promise rejection (worker keeps running)');
+});
+process.on('uncaughtException', (err) => {
+  log.fatal({ err }, 'uncaught exception; worker exiting');
+  process.exit(1);
+});
+
 const prisma = createPrismaClient(env.DATABASE_URL);
 const encryptionKey = parseEncryptionKey(env.APP_ENCRYPTION_KEY);
 
