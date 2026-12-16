@@ -134,7 +134,7 @@ Verified on 15 Dec 2026:
 
 - **Lab hookup** (`docs/lab-mode.md`): bring the lab up, re-run `npm run spike` / `npm run spike:docker` and record them in `phase-0.md`, create `svc-status`, export the root CA, add the seven lab monitors, and confirm they're all green.
 - **Discord:** create the server, `#it-alerts` and the webhook; "Send test message" (also closes the Phase 4 item).
-- **Open question:** OpenVPN UDP or TCP 1194 (decides whether the TCP 1194 monitor exists). The AD domain is `bayview.internal` (confirmed 16 Dec 2026).
+- **Open questions answered (16 Dec 2026):** the AD domain is `bayview.internal`; OpenVPN uses UDP 1194, so there is no TCP 1194 monitor.
 - **Browser click-through** of the demo controls and banner in a real browser (checked over HTTP and in headless Edge so far).
 - **True cold start:** on a machine without the `node:24-slim` and `postgres:17-alpine` images, add their download time to the ~3 minutes measured.
 

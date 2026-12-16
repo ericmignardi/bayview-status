@@ -2,7 +2,7 @@
 
 How to point Bayview Status at the VMware lab (PLAN Phase 6). Lab mode runs **natively on Windows**, not in Docker, so the worker uses the host's own route into the VMware NAT network (`10.10.10.0/24`).
 
-> **Still to confirm:** whether OpenVPN listens on UDP or TCP 1194. Update this page when you know. (The AD domain, `bayview.internal`, was confirmed on 16 Dec 2026.)
+> **Confirmed 16 Dec 2026:** the AD domain is `bayview.internal`, and OpenVPN listens on **UDP 1194** (to double-check: **VPN → OpenVPN → Instances** (or **Servers**), the server's **Protocol** field). So there is no TCP 1194 monitor; see the table below.
 
 ## Lab addresses
 
@@ -77,7 +77,7 @@ Add each one in **Admin → Monitors → Add monitor**. Use **Test now** before 
 | Asset Management | Snipe-IT login page | HTTP | URL `http://10.10.10.1:8081/login`, method GET, keyword `Snipe-IT` |
 | Remote Access (VPN) | Ping FW01 WAN | Ping | Host `192.0.2.10` |
 | Remote Access (VPN) | OPNsense web UI on FW01 | HTTP | URL `https://10.10.10.3/`, keyword `OPNsense`, **verify TLS off** (see below) |
-| Remote Access (VPN) | OpenVPN TCP 1194 on FW01 | TCP | Host `192.0.2.10`, port `1194`. **Only if OpenVPN uses TCP.** A UDP server can't be checked this way; the ping and web UI checks cover FW01 then. |
+| Remote Access (VPN) | ~~OpenVPN TCP 1194 on FW01~~ | — | **Not added:** OpenVPN here uses UDP, which a TCP check can't test. The ping and web UI checks cover FW01; DRILL-03 documents the gap. If OpenVPN turns out to use TCP, add a TCP check on host `192.0.2.10`, port `1194`. |
 
 Why these settings:
 - **LDAPS by IP with a servername override:** Windows on the host doesn't use DC01 for DNS, so `dc01.bayview.internal` may not resolve there. Connecting to the IP and sending `dc01.bayview.internal` as the TLS servername still checks the certificate's name properly. The certificate's expiry date appears on the monitor page.

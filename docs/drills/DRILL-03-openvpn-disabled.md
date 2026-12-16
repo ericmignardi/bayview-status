@@ -17,13 +17,16 @@ Tick **Enabled** again, **Save**, **Apply**. Note the time.
 
 ## Expected
 
-- **If OpenVPN uses TCP 1194** and the **OpenVPN TCP 1194 on FW01** monitor exists: it goes
-  DOWN (connection refused), **Remote Access (VPN)** becomes an outage and Discord alerts.
-- **If OpenVPN uses UDP:** no check notices. Ping FW01 WAN and the OPNsense web UI stay UP
+OpenVPN on FW01 uses **UDP 1194** (confirm it under **VPN → OpenVPN → Instances** (or **Servers**), the server's **Protocol** field), so:
+
+- **Expected result: no check notices.** Ping FW01 WAN and the OPNsense web UI stay UP
   because the firewall is still running. Write that down as the result: the monitoring has a
   blind spot for the VPN service itself. Prevention ideas: a TCP listener for the VPN, or a
   scripted VPN client connection as a check (v2).
-- Either way, confirm with a real client: try to connect with the OpenVPN client.
+- Confirm the outage with a real client: try to connect with the OpenVPN client. The time it
+  fails is the real start of the outage; the detection time is "never" unless someone reports it.
+- (If OpenVPN turns out to use TCP and a TCP 1194 monitor exists, it goes DOWN instead,
+  **Remote Access (VPN)** becomes an outage and Discord alerts.)
 
 ## Write-up
 

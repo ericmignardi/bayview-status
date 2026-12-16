@@ -109,8 +109,8 @@ passed; `npm audit` found 0 vulnerabilities.
   containers running, with lab mode set up first (`docs/lab-mode.md`).
 - **Phase 6 lab items:** re-run the reachability spike, add the lab monitors, create the
   Discord webhook.
-- **Open question:** whether OpenVPN uses UDP or TCP. (The AD domain is `bayview.internal`,
-  confirmed 16 Dec 2026.)
+- **Open questions answered (16 Dec 2026):** the AD domain is `bayview.internal`; OpenVPN uses
+  UDP, so DRILL-03 is expected to show the VPN blind spot.
 
 ## Self-check
 
