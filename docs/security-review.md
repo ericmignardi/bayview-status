@@ -35,5 +35,9 @@ controls the earlier phases built, with the test that guards each one.
   Demo mode is for reviewers; lab mode never seeds them.
 - `Strict-Transport-Security` goes out over plain HTTP too. Browsers ignore it there, so it
   only takes effect if the app is put behind HTTPS.
+- The session cookie gets `Secure` only when the app itself sees an HTTPS request
+  (`secure: 'auto'`). Fastify's `trustProxy` is off, so behind a reverse proxy that ends TLS
+  the cookie would go out without `Secure`. The app is only served over plain HTTP today; to
+  put it behind HTTPS, turn on `trustProxy` for that proxy (or end TLS in Fastify).
 - Staff accounts are local only (PRD §3 non-goals). AD sign-in over LDAPS for an IT group
   is on the v2 list (PRD §6). The app runs on one machine and is not hosted publicly.
