@@ -110,8 +110,11 @@ roles). 19 end-to-end and 628 unit and database tests pass.
 
 ## Still open
 
-- **The five drills** (`docs/drills/`): need DC01, FW01 and the osTicket and Snipe-IT
-  containers running, with lab mode set up first (`docs/lab-mode.md`).
+- ~~**The drills**~~ Done 16 Dec 2026, cut to three: DRILL-01 (DNS service stopped, detected
+  in 1 min 45 s), DRILL-02 (osTicket stopped, 1 min 38 s) and DRILL-05 (DC01 off: two incidents
+  16 s apart, about 8 alerts for one failure). DRILL-03 and 04 stay as procedures. Findings:
+  `PUBLIC_BASE_URL` was still the Docker default, so the first alert link pointed to port 3000;
+  and the alert storm is real, which is the case for correlation in v2.
 - ~~**Phase 6 lab items**~~ Done 16 Dec 2026: spike re-run, lab monitors green, Discord webhook working.
 - **Open questions answered (16 Dec 2026):** the AD domain is `bayview.internal`; OpenVPN uses
   UDP, so DRILL-03 is expected to show the VPN blind spot.

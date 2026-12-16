@@ -1,17 +1,20 @@
 # Outage drills
 
-Five real failures caused on purpose in the Bayview lab, each written up like a help desk
+Real failures caused on purpose in the Bayview lab, each written up like a help desk
 ticket: what broke, how fast Bayview Status noticed, how IT worked it, and what would stop
 it happening again. They are the evidence that the monitoring works on real systems, not
 only on the demo's simulated ones.
+
+Five drills were planned; **three were run** on 16 Dec 2026 (01, 02 and 05). DRILL-03 and
+DRILL-04 are kept as ready-to-run procedures, with their expected results, but no results.
 
 | Drill | Failure | What it shows | Status |
 |---|---|---|---|
 | [DRILL-01](DRILL-01-dns-service-stopped.md) | DNS Server service stopped on DC01 | DNS check fails while the server itself is still up | ✅ 16 Dec 2026: detected in 1 min 45 s |
 | [DRILL-02](DRILL-02-osticket-container-stopped.md) | osTicket container stopped | Keyword HTTP check, help desk outage on the status page | ✅ 16 Dec 2026: detected in 1 min 38 s |
-| [DRILL-03](DRILL-03-openvpn-disabled.md) | OpenVPN server disabled on FW01 | What the checks can and can't see on a firewall | Not run yet |
-| [DRILL-04](DRILL-04-ldaps-bind-failure.md) | LDAPS: wrong password, then wrong CA | A bind failure and a TLS failure look different in the check details | Not run yet |
-| [DRILL-05](DRILL-05-dc01-powered-off.md) | DC01 powered off | Alert storm: several incidents at once, and why correlation is v2 feature #1 | Not run yet |
+| [DRILL-03](DRILL-03-openvpn-disabled.md) | OpenVPN server disabled on FW01 | What the checks can and can't see on a firewall | Procedure only (not run) |
+| [DRILL-04](DRILL-04-ldaps-bind-failure.md) | LDAPS: wrong password, then wrong CA | A bind failure and a TLS failure look different in the check details | Procedure only (not run) |
+| [DRILL-05](DRILL-05-dc01-powered-off.md) | DC01 powered off | Alert storm: several incidents at once, and why correlation is v2 feature #1 | ✅ 16 Dec 2026: 2 incidents, ~8 alerts for one failure |
 
 ## How to run a drill
 

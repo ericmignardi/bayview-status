@@ -269,13 +269,13 @@ Relationships: Group 1–n Service 1–n Monitor 1–n CheckResult. Incident n�
 **Product (measured in the lab)**
 - Detects a stopped service within 2 intervals plus 10 s (about 2.2 min at the default 60 s interval).
 - Discord alert arrives within 15 s of the incident opening.
-- MTTA and MTTR are recorded for every drill.
+- MTTA and MTTR are recorded for every drill. *(16 Dec 2026: recorded for the three drills run.)*
 
 **Portfolio**
 - A clean clone runs demo mode with `npm run demo` in under 5 minutes on a machine with Docker.
 - CI is green: lint, typecheck, unit/integration tests, build, and a Playwright end-to-end run of the core workflow.
 - Unit test coverage of 80% or more on `packages/core` (state machine, incident logic, uptime maths, drivers).
-- README has screenshots, a GIF of the outage-to-recovery flow, an architecture diagram, and 5 outage drill write-ups.
+- README has screenshots, a GIF of the outage-to-recovery flow, an architecture diagram, and 5 outage drill write-ups. *(16 Dec 2026: scope cut to 3 write-ups, DRILL-01, 02 and 05; DRILL-03 and 04 are kept as procedures.)*
 - Eric can explain the state machine, SSE flow, secret encryption and the public/staff data split in an interview.
 
 ---

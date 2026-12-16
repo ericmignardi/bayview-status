@@ -24,7 +24,7 @@ Bayview Status watches the core services of a lab environment for *Bayview Preci
 - **Public status page:** service groups, 90-day uptime bars and active/past incidents. It never exposes hostnames, IPs or raw errors.
 - **Admin and Technician roles**, audit log of every staff action, secrets encrypted at rest (AES-256-GCM).
 - **Demo mode:** one command, 90 days of realistic history and an outage simulator, so you can see the whole flow without my lab.
-- **Outage drills:** five real failures in the lab, written up like help desk tickets ([`docs/drills/`](docs/drills/)): a stopped DNS service, a stopped help desk container, a disabled VPN, an LDAPS bind vs TLS failure, and a powered-off domain controller.
+- **Outage drills:** three real failures caused in the lab and written up like help desk tickets, with detection time, MTTA/MTTR and prevention ([`docs/drills/`](docs/drills/)): a stopped DNS service, a stopped help desk container, and a powered-off domain controller that set off an alert storm. Two more (a disabled VPN, an LDAPS bind vs TLS failure) are written as procedures.
 - **Tested end to end:** Vitest unit and database tests, plus Playwright tests of the outage workflow, roles, the public data boundary and WCAG 2.1 AA (axe, keyboard, reduced motion), run in CI against the Docker demo.
 
 ## Architecture

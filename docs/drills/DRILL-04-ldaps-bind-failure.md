@@ -43,8 +43,12 @@ details of one failed check from each part side by side.
 
 ## Write-up
 
-> Not run yet. Fill this in after the drill (see [README](README.md#how-to-run-a-drill)), and
-> uncomment the screenshot links once the images are in `img/`.
+> **Not run in this build.** On 16 Dec 2026 three of the five planned drills were run
+> (DRILL-01, DRILL-02 and DRILL-05); this one was left as a written procedure. The lab setup already showed the working half: the LDAPS check passes with stage
+> `search`, the certificate (issuer Bayview-Root-CA) is listed, and the driver reports the
+> failing stage (`tls` or `bind`), which is covered by unit tests.
+> Everything above is ready to run; to do it, follow the [README](README.md#how-to-run-a-drill)
+> and fill in the sections below.
 
 | Moment | Time |
 |---|---|
@@ -62,11 +66,7 @@ details of one failed check from each part side by side.
 
 ### Alert
 
-<!-- ![Discord alert](img/drill-04-discord.png) -->
-
 ### Triage
-
-<!-- ![Check details](img/drill-04-check-details.png) -->
 
 ### Root cause
 
@@ -77,7 +77,5 @@ details of one failed check from each part side by side.
 | MTTA | MTTR |
 |---|---|
 | | |
-
-<!-- ![Resolved incident](img/drill-04-incident.png) -->
 
 ### Prevention

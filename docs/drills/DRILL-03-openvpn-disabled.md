@@ -30,8 +30,11 @@ OpenVPN on FW01 uses **UDP 1194** (confirm it under **VPN → OpenVPN → Instan
 
 ## Write-up
 
-> Not run yet. Fill this in after the drill (see [README](README.md#how-to-run-a-drill)), and
-> uncomment the screenshot links once the images are in `img/`.
+> **Not run in this build.** On 16 Dec 2026 three of the five planned drills were run
+> (DRILL-01, DRILL-02 and DRILL-05); this one was left as a written procedure. The expected finding stands on its own: OpenVPN on FW01 uses UDP, which no check here
+> can test, so disabling it would go unnoticed (see "Expected" above).
+> Everything above is ready to run; to do it, follow the [README](README.md#how-to-run-a-drill)
+> and fill in the sections below.
 
 | Moment | Time |
 |---|---|
@@ -49,11 +52,7 @@ OpenVPN on FW01 uses **UDP 1194** (confirm it under **VPN → OpenVPN → Instan
 
 ### Alert
 
-<!-- ![Discord alert](img/drill-03-discord.png) -->
-
 ### Triage
-
-<!-- ![Check details](img/drill-03-check-details.png) -->
 
 ### Root cause
 
@@ -64,7 +63,5 @@ OpenVPN on FW01 uses **UDP 1194** (confirm it under **VPN → OpenVPN → Instan
 | MTTA | MTTR |
 |---|---|
 | | |
-
-<!-- ![Resolved incident](img/drill-03-incident.png) -->
 
 ### Prevention
