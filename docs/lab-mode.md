@@ -2,13 +2,13 @@
 
 How to point Bayview Status at the VMware lab (PLAN Phase 6). Lab mode runs **natively on Windows**, not in Docker, so the worker uses the host's own route into the VMware NAT network (`10.10.10.0/24`).
 
-> **Still to confirm:** the AD domain name (`bayview.local` is assumed below) and whether OpenVPN listens on UDP or TCP 1194. Update this page when you know.
+> **Still to confirm:** whether OpenVPN listens on UDP or TCP 1194. Update this page when you know. (The AD domain, `bayview.internal`, was confirmed on 16 Dec 2026.)
 
 ## Lab addresses
 
 | Machine | Address | Notes |
 |---|---|---|
-| DC01 (AD DS, DNS, AD CS) | `10.10.10.10` | Domain `bayview.local` *(to confirm)* |
+| DC01 (AD DS, DNS, AD CS) | `10.10.10.10` | Domain `bayview.internal` |
 | FW01 (OPNsense) | LAN `10.10.10.3`, WAN `192.0.2.10` | VPN endpoint and web UI |
 | osTicket | `http://10.10.10.1:8080` | Docker on the host; `10.10.10.1` is the host's VMnet8 adapter |
 | Snipe-IT | `http://10.10.10.1:8081` | Docker on the host |
@@ -37,14 +37,14 @@ Create a **new** account; don't reuse `svc-opnsense`. In PowerShell on DC01 (put
 
 ```powershell
 New-ADUser -Name "svc-status" -SamAccountName "svc-status" `
-  -UserPrincipalName "svc-status@bayview.local" `
+  -UserPrincipalName "svc-status@bayview.internal" `
   -Description "Read-only bind for the Bayview Status LDAPS check" `
   -AccountPassword (Read-Host -AsSecureString "Password for svc-status") `
   -Enabled $true -CannotChangePassword $true -PasswordNeverExpires $true
 ```
 
 - Don't add it to any group: membership of Domain Users is enough to bind and read the directory.
-- Note its DN (`Get-ADUser svc-status | Select DistinguishedName`), e.g. `CN=svc-status,CN=Users,DC=bayview,DC=local`.
+- Note its DN (`Get-ADUser svc-status | Select DistinguishedName`), e.g. `CN=svc-status,CN=Users,DC=bayview,DC=internal`.
 
 ## 3. The lab root CA (for LDAPS)
 
@@ -71,8 +71,8 @@ Add each one in **Admin → Monitors → Add monitor**. Use **Test now** before 
 
 | Service | Monitor name | Type | Settings |
 |---|---|---|---|
-| Network & DNS | DNS dc01.bayview.local on DC01 | DNS | Record name `dc01.bayview.local`, type `A`, DNS server `10.10.10.10`, expected value `10.10.10.10` |
-| Sign-in & Accounts | LDAPS bind on DC01 | LDAP | Server URL `ldaps://10.10.10.10:636`; bind DN from step 2; bind password; search base `DC=bayview,DC=local`; search filter `(sAMAccountName=svc-status)`; TLS servername override `dc01.bayview.local`; CA certificate from step 3 |
+| Network & DNS | DNS dc01.bayview.internal on DC01 | DNS | Record name `dc01.bayview.internal`, type `A`, DNS server `10.10.10.10`, expected value `10.10.10.10` |
+| Sign-in & Accounts | LDAPS bind on DC01 | LDAP | Server URL `ldaps://10.10.10.10:636`; bind DN from step 2; bind password; search base `DC=bayview,DC=internal`; search filter `(sAMAccountName=svc-status)`; TLS servername override `dc01.bayview.internal`; CA certificate from step 3 |
 | Help Desk | osTicket login page | HTTP | URL `http://10.10.10.1:8080/scp/login.php`, method GET, keyword `osTicket` |
 | Asset Management | Snipe-IT login page | HTTP | URL `http://10.10.10.1:8081/login`, method GET, keyword `Snipe-IT` |
 | Remote Access (VPN) | Ping FW01 WAN | Ping | Host `192.0.2.10` |
@@ -80,7 +80,7 @@ Add each one in **Admin → Monitors → Add monitor**. Use **Test now** before 
 | Remote Access (VPN) | OpenVPN TCP 1194 on FW01 | TCP | Host `192.0.2.10`, port `1194`. **Only if OpenVPN uses TCP.** A UDP server can't be checked this way; the ping and web UI checks cover FW01 then. |
 
 Why these settings:
-- **LDAPS by IP with a servername override:** Windows on the host doesn't use DC01 for DNS, so `dc01.bayview.local` may not resolve there. Connecting to the IP and sending `dc01.bayview.local` as the TLS servername still checks the certificate's name properly. The certificate's expiry date appears on the monitor page.
+- **LDAPS by IP with a servername override:** Windows on the host doesn't use DC01 for DNS, so `dc01.bayview.internal` may not resolve there. Connecting to the IP and sending `dc01.bayview.internal` as the TLS servername still checks the certificate's name properly. The certificate's expiry date appears on the monitor page.
 - **Keyword checks on the login pages:** a container can answer HTTP 200 with an error page. The keyword proves the real app is responding. Redirects aren't followed, so use the login page's own URL. If **Test now** says the keyword is missing, open the URL in a browser, view the page source, and pick a word that's really there.
 - **OPNsense with verify TLS off:** its web UI uses a self-signed certificate issued to the firewall's hostname, not to `10.10.10.3`, so verification would always fail. The check still records the certificate's expiry date.
 

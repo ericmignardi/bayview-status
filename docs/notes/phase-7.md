@@ -109,8 +109,8 @@ passed; `npm audit` found 0 vulnerabilities.
   containers running, with lab mode set up first (`docs/lab-mode.md`).
 - **Phase 6 lab items:** re-run the reachability spike, add the lab monitors, create the
   Discord webhook.
-- **Open questions:** the AD domain name (`bayview.local` is assumed) and whether OpenVPN
-  uses UDP or TCP.
+- **Open question:** whether OpenVPN uses UDP or TCP. (The AD domain is `bayview.internal`,
+  confirmed 16 Dec 2026.)
 
 ## Self-check
 

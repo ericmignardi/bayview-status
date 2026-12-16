@@ -20,7 +20,7 @@ power cut, not a clean shutdown). Note the time.
 
 ## Expected
 
-- **DNS dc01.bayview.local on DC01** and **LDAPS bind on DC01** go DOWN (timeouts).
+- **DNS dc01.bayview.internal on DC01** and **LDAPS bind on DC01** go DOWN (timeouts).
 - Two services fail (**Network & DNS** and **Sign-in & Accounts**), so **two incidents** open
   and Discord gets **two alerts** within a minute or so.
 - Note in the write-up anything else that fails: anything that signs in through AD or looks

@@ -271,8 +271,8 @@ Tasks
 - [x] Demo controls page (Admin, only when `DEMO_MODE=true`): "Simulate outage" / "End outage" per service; "Demo mode" banner; demo credentials on the sign-in page. *(Outside demo mode the `/api/demo` routes don't exist. `GET /api/public/config` tells the web app.)*
 - [x] Dockerfiles (multi-stage, non-root user) and compose `app` profile: `db`, `app` (API + web build on :3000), `worker`. `npm run demo` = build + up + migrate + demo seed. *(One `docker/Dockerfile` with `setup`, `app` and `worker` targets; a one-shot `setup` service migrates and seeds. The demo runs as its own compose project, `bayview-demo`, with its own database on port 5434. `npm run build` / `npm start` also work natively.)*
 - [ ] **Lab mode:** run natively on Windows. Add the real monitors through the UI:
-  - DNS: `dc01.bayview.local` A record via `<DC01_IP>`
-  - LDAPS: `ldaps://dc01.bayview.local:636` bind with a **new read-only service account** `svc-status` (don't reuse `svc-opnsense`), lab root CA uploaded
+  - DNS: `dc01.bayview.internal` A record via `<DC01_IP>`
+  - LDAPS: `ldaps://dc01.bayview.internal:636` bind with a **new read-only service account** `svc-status` (don't reuse `svc-opnsense`), lab root CA uploaded
   - HTTP: osTicket and Snipe-IT URLs (keyword check on the login page)
   - Ping FW01 WAN `192.0.2.10` + HTTPS OPNsense web UI on `10.10.10.3` (+ TCP 1194 if OpenVPN uses TCP)
 - [ ] Discord: create a free server with an `#it-alerts` channel and a webhook.

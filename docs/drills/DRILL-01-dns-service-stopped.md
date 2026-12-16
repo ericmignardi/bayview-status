@@ -3,7 +3,7 @@
 **Scenario:** the DNS Server service on DC01 stops (a bad update, someone stopping the wrong
 service). DC01 itself stays up, so a ping would still pass.
 
-**What it tests:** the DNS check asks DC01 a real question (`dc01.bayview.local` A record),
+**What it tests:** the DNS check asks DC01 a real question (`dc01.bayview.internal` A record),
 so it catches a dead service on a live server.
 
 ## Break it
@@ -24,7 +24,7 @@ Get-Date -Format HH:mm:ss
 
 ## Expected
 
-- **DNS dc01.bayview.local on DC01** goes DOWN after 2 failed checks (the query times out or
+- **DNS dc01.bayview.internal on DC01** goes DOWN after 2 failed checks (the query times out or
   is refused). **Network & DNS** becomes an outage and an AUTO incident opens with a Discord alert.
 - The LDAPS check stays UP: it connects by IP, so it doesn't need DNS.
 - After `Start-Service`, 2 passing checks move the incident to Monitoring by itself.

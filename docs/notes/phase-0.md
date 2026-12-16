@@ -103,6 +103,26 @@ What this does tell me:
 
 To re-run: start the VMs and the osTicket/Snipe-IT containers, then `npm run spike` and `npm run spike:docker`, and paste both tables here.
 
+## Spike results, lab up (16 Dec 2026)
+
+Re-run with DC01, FW01 and the osTicket and Snipe-IT containers running. **Everything is reachable from both Windows and a Docker container.**
+
+| Target | Check | Windows host | Docker container |
+|---|---|---|---|
+| DC01 LDAPS | TCP 10.10.10.10:636 | ✅ 45 ms | ✅ 40 ms |
+| DC01 DNS | TCP 10.10.10.10:53 | ✅ 43 ms | ✅ 38 ms |
+| DC01 DNS query | UDP 53, A `bayview.local` | ✅ 44 ms, server answered (ENOTFOUND) | ✅ 31 ms, server answered (ENOTFOUND) |
+| osTicket | HTTP 10.10.10.1:8080 | ✅ 66 ms, HTTP 200 | ✅ 73 ms, HTTP 200 |
+| Snipe-IT | HTTP 10.10.10.1:8081 | ✅ 150 ms, HTTP 302 | ✅ 152 ms, HTTP 302 |
+| FW01 web UI | HTTPS 10.10.10.3 | ✅ 106 ms, HTTP 200 | ✅ 66 ms, HTTP 200 |
+
+What this tells me:
+
+- **The PRD's top risk didn't happen:** Docker Desktop containers reach the VMware NAT network (`10.10.10.0/24`) through the host. Lab mode still runs natively, as planned, but Docker would also work.
+- **DNS works.** ENOTFOUND is a real answer from DC01's DNS server. It came back because the query used the assumed domain `bayview.local`; the lab's AD domain is **`bayview.internal`**. The example targets file now queries that name.
+- Snipe-IT's 302 is its redirect to the login page, so the lab monitor checks `/login` directly.
+- FW01's web UI certificate is valid until 4 Jan 2028.
+
 ## Decisions and deviations
 
 - **Kickoff docs moved to the repo root** (`PRD.md`, `PLAN.md`, `README.md`, `DESIGN-PROMPT.md`) to match PLAN §3 and the README links. *(Phase 1: `PRD.md`, `PLAN.md` and `DESIGN-PROMPT.md` moved to `docs/`; only `README.md` stays at the root.)*

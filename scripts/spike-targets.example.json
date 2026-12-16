@@ -7,7 +7,7 @@
       "label": "DC01 DNS query (UDP 53)",
       "kind": "dns",
       "server": "10.10.10.10",
-      "query": "bayview.local",
+      "query": "bayview.internal",
       "type": "A"
     },
     { "label": "osTicket", "kind": "http", "url": "http://10.10.10.1:8080/" },
