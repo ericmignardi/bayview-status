@@ -252,7 +252,7 @@ describe('pause, resume and delete (US-07)', () => {
     expect(actions).toEqual(expect.arrayContaining(['monitor.paused', 'monitor.resumed']));
   });
 
-  it('deletes only when the name is typed exactly, with its results', async () => {
+  it('deletes only when the name is typed exactly, with its results, events and rollups', async () => {
     const m = await create({
       name: 'Ping FW01',
       serviceId,
@@ -260,6 +260,18 @@ describe('pause, resume and delete (US-07)', () => {
       config: { host: 'fw01' },
     });
     await prisma.checkResult.create({ data: { monitorId: m.id, ok: true, latencyMs: 1 } });
+    await prisma.statusEvent.create({
+      data: { monitorId: m.id, fromStatus: 'PENDING', toStatus: 'UP' },
+    });
+    await prisma.dailyUptime.create({
+      data: {
+        monitorId: m.id,
+        day: new Date('2026-12-01'),
+        totalChecks: 1440,
+        okChecks: 1440,
+        avgLatencyMs: 12,
+      },
+    });
 
     const wrong = await call('DELETE', `/api/monitors/${m.id}`, { confirmName: 'ping fw01' });
     expect(wrong.statusCode).toBe(400);
@@ -269,6 +281,11 @@ describe('pause, resume and delete (US-07)', () => {
     expect(ok.statusCode).toBe(204);
     expect(await prisma.monitor.count()).toBe(0);
     expect(await prisma.checkResult.count()).toBe(0);
+    expect(await prisma.statusEvent.count()).toBe(0);
+    expect(await prisma.dailyUptime.count()).toBe(0);
+
+    const audit = await prisma.auditLog.findFirstOrThrow({ where: { action: 'monitor.deleted' } });
+    expect(audit.entityId).toBe(m.id);
   });
 
   it('pause and delete are admin only', async () => {
@@ -302,6 +319,35 @@ describe('POST /api/monitors/test (US-04)', () => {
     expect(testMonitorResponseSchema.parse(closed.json()).ok).toBe(false);
     expect(await prisma.checkResult.count()).toBe(0);
     tcp = createServer((socket) => socket.end());
+  });
+
+  it("leaves a saved monitor's status untouched when testing it (monitorId)", async () => {
+    const m = await create({
+      name: 'TCP probe',
+      serviceId,
+      type: 'TCP',
+      config: { host: '127.0.0.1', port: tcpPort },
+    });
+    await prisma.monitor.update({
+      where: { id: m.id },
+      data: { status: 'UP', consecutiveSuccesses: 3 },
+    });
+    const before = await prisma.monitor.findUniqueOrThrow({ where: { id: m.id } });
+
+    tcp.close(); // the test check now fails
+    const res = await call('POST', '/api/monitors/test', {
+      type: 'TCP',
+      config: { host: '127.0.0.1', port: tcpPort },
+      timeoutSec: 2,
+      monitorId: m.id,
+    });
+    tcp = createServer((socket) => socket.end());
+    expect(testMonitorResponseSchema.parse(res.json()).ok).toBe(false);
+
+    const after = await prisma.monitor.findUniqueOrThrow({ where: { id: m.id } });
+    expect(after).toEqual(before);
+    expect(await prisma.checkResult.count()).toBe(0);
+    expect(await prisma.statusEvent.count({ where: { monitorId: m.id } })).toBe(0);
   });
 
   it('uses the saved bind password when editing with the field blank', async () => {

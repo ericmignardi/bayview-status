@@ -207,6 +207,31 @@ describe('POST /api/incidents (manual, US-15)', () => {
     expect(await discordTitles()).toEqual(['Incident opened: Shop floor printers not printing']);
   });
 
+  it("doesn't change any monitor's status", async () => {
+    const monitor = await prisma.monitor.create({
+      data: {
+        serviceId,
+        name: 'osTicket login page',
+        type: 'HTTP',
+        config: { url: 'http://helpdesk/' },
+        status: 'UP',
+        consecutiveSuccesses: 4,
+      },
+    });
+    const before = await prisma.monitor.findUniqueOrThrow({ where: { id: monitor.id } });
+
+    const res = await post('/api/incidents', {
+      serviceIds: [serviceId],
+      title: 'Help desk emails not arriving',
+      impact: 'MINOR',
+      message: 'New tickets from email are delayed. We are looking into it.',
+    });
+    expect(res.statusCode).toBe(201);
+
+    expect(await prisma.monitor.findUniqueOrThrow({ where: { id: monitor.id } })).toEqual(before);
+    expect(await prisma.statusEvent.count()).toBe(0);
+  });
+
   it('shows validation errors per field', async () => {
     const res = await post('/api/incidents', { serviceIds: [], title: '', impact: 'MINOR' });
     expect(res.statusCode).toBe(400);
