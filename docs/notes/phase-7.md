@@ -112,8 +112,7 @@ roles). 19 end-to-end and 628 unit and database tests pass.
 
 - **The five drills** (`docs/drills/`): need DC01, FW01 and the osTicket and Snipe-IT
   containers running, with lab mode set up first (`docs/lab-mode.md`).
-- **Phase 6 lab items:** re-run the reachability spike, add the lab monitors, create the
-  Discord webhook.
+- ~~**Phase 6 lab items**~~ Done 16 Dec 2026: spike re-run, lab monitors green, Discord webhook working.
 - **Open questions answered (16 Dec 2026):** the AD domain is `bayview.internal`; OpenVPN uses
   UDP, so DRILL-03 is expected to show the VPN blind spot.
 

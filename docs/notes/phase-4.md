@@ -133,7 +133,7 @@ Verified on 15 Dec 2026 over HTTP (API + worker + test target + a local stand-in
 
 ## Still open
 
-- **Real Discord:** the run above used a local stand-in, because the API only accepts discord.com URLs. Create the `#it-alerts` webhook (PLAN Phase 6) and do steps 1–6 for real.
+- **Real Discord:** the run above used a local stand-in, because the API only accepts discord.com URLs. *(16 Dec 2026: the real `#it-alerts` webhook is set up and the test message arrived; the drills exercise real incident alerts.)*
 - **Browser click-through** of the new pages (and a keyboard-only pass). The Chrome extension wasn't connected during the build, same as Phase 3.
 - Re-run the lab spike before Phase 6 (from Phase 0).
 

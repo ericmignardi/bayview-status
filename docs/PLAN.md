@@ -277,7 +277,7 @@ Tasks
   - Ping FW01 WAN `192.0.2.10` + HTTPS OPNsense web UI on `10.10.10.3` (+ TCP 1194 if OpenVPN uses TCP)
 
   *(16 Dec 2026: six monitors, all added with `docs/lab-mode.md`. AD domain `bayview.internal`; OpenVPN is UDP, so no TCP 1194 check. Two fixes on the way: Snipe-IT is branded, so its keyword is the site name "Bayview Assets", and the WAN ping needed an ICMP pass rule on OPNsense.)*
-- [ ] Discord: create a free server with an `#it-alerts` channel and a webhook.
+- [x] Discord: create a free server with an `#it-alerts` channel and a webhook. *(16 Dec 2026: "Bayview IT" server, webhook saved in Admin → Notifications; the test message arrived. Real incident alerts are exercised in the drills.)*
 
 Delivers: **US-21** (and exercises every earlier story against real systems)
 
