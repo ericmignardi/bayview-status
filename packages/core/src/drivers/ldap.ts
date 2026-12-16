@@ -103,7 +103,9 @@ export function createLdapDriver(
       }
 
       details.stage = config.searchBase ? 'search' : 'bind';
-      const found = entries === undefined ? '' : `, search found ${entries}+`;
+      // '+' only when the search stopped at its size limit: there may be more entries.
+      const more = entries !== undefined && entries >= SEARCH_SIZE_LIMIT ? '+' : '';
+      const found = entries === undefined ? '' : `, search found ${entries}${more}`;
       return { ok: true, latencyMs: elapsedMs(start), message: `Bind OK${found}`, details };
     } finally {
       signal.removeEventListener('abort', onAbort);

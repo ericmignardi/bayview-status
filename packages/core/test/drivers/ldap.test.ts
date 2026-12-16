@@ -71,7 +71,7 @@ describe('ldapDriver over ldap://', () => {
       const r = await run(searchConfig(port, '(sAMAccountName=svc-status)'));
       expect(r).toMatchObject({
         ok: true,
-        message: 'Bind OK, search found 2+',
+        message: 'Bind OK, search found 2',
         details: { stage: 'search', searchEntries: 2 },
       });
     });
@@ -89,7 +89,11 @@ describe('ldapDriver over ldap://', () => {
     it('treats "size limit exceeded" as found', async () => {
       const port = await start({ searchEntries: 5, searchResult: 4 });
       const r = await run(searchConfig(port, '(objectClass=user)'));
-      expect(r).toMatchObject({ ok: true, details: { searchEntries: 5 } });
+      expect(r).toMatchObject({
+        ok: true,
+        message: 'Bind OK, search found 5+',
+        details: { searchEntries: 5 },
+      });
     });
 
     it('fails on a search error such as a missing base DN', async () => {
