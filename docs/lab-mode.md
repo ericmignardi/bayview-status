@@ -51,9 +51,13 @@ New-ADUser -Name "svc-status" -SamAccountName "svc-status" `
 DC01's LDAPS certificate is issued by the lab's own AD CS root CA, so the check needs that CA. On DC01:
 
 ```powershell
-certutil -ca.cert C:\Temp\bayview-root-ca.cer
+New-Item -ItemType Directory -Force C:\Temp | Out-Null
+certutil "-ca.cert" C:\Temp\bayview-root-ca.cer
 certutil -encode C:\Temp\bayview-root-ca.cer C:\Temp\bayview-root-ca.pem
+Get-Content C:\Temp\bayview-root-ca.pem
 ```
+
+Keep the quotes around `"-ca.cert"`: without them PowerShell splits it into `-ca` and `.cert`, and certutil answers "Too many arguments".
 
 Open the `.pem` file and paste its contents (`-----BEGIN CERTIFICATE-----` … `-----END CERTIFICATE-----`) into the monitor's **CA certificate** field. It's a public certificate, not a secret.
 
