@@ -94,14 +94,19 @@ it never runs as part of the test suite.
 
 ```powershell
 npm run demo                       # the tests need demo mode running
-npm run test:e2e                   # 15 tests, about 2 minutes
+npm run test:e2e                   # 19 tests, about 2.5 minutes
 npm run capture -w @bayview/e2e    # regenerate docs/screenshots (optional)
-npm test                           # 624 unit + database tests (needs npm run db:up)
+npm test                           # 628 unit + database tests (needs npm run db:up)
 npm audit
 ```
 
 On 15 Dec 2026: 15 end-to-end tests passed locally and in CI; 624 unit and database tests
 passed; `npm audit` found 0 vulnerabilities.
+
+On 16 Dec 2026, after the PRD audit: the missing tests were added (every admin route refuses
+technicians; monitor delete removes events and rollups and is audited; Test now and manual
+incidents leave monitor status alone; the empty dashboard and "Checker offline" banner for both
+roles). 19 end-to-end and 628 unit and database tests pass.
 
 ## Still open
 

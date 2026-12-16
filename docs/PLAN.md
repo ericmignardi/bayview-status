@@ -304,7 +304,7 @@ Tasks
 Delivers: verification of all stories; portfolio evidence.
 
 Done when
-- [x] CI is fully green, including end-to-end tests. *(15 Dec 2026: lint, typecheck, 624 unit and database tests, and the 15 Playwright tests against the Docker demo.)*
+- [x] CI is fully green, including end-to-end tests. *(16 Dec 2026: lint, typecheck, 628 unit and database tests, and the 19 Playwright tests against the Docker demo.)*
 - [ ] 5 drill write-ups are pushed.
 - [ ] The README stands on its own for someone who never runs the app.
 
