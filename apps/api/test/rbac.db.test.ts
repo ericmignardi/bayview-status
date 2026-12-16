@@ -81,3 +81,51 @@ describe('role-based access', () => {
     expect(me.statusCode).toBe(200);
   });
 });
+
+/**
+ * Every other admin-only endpoint (Phases 3 to 4): monitors, services and groups,
+ * notification channels. The guard runs before the handler, so placeholder ids and empty
+ * bodies are enough; a technician must be refused before anything is looked up.
+ * Demo routes are covered in demo.db.test.ts (they only exist in demo mode).
+ */
+const ID = '00000000-0000-4000-8000-000000000000';
+const laterAdminRoutes = [
+  { method: 'POST', url: '/api/monitors' },
+  { method: 'PUT', url: `/api/monitors/${ID}` },
+  { method: 'POST', url: `/api/monitors/${ID}/pause` },
+  { method: 'POST', url: `/api/monitors/${ID}/resume` },
+  { method: 'DELETE', url: `/api/monitors/${ID}` },
+  { method: 'POST', url: '/api/monitors/test' },
+  { method: 'POST', url: '/api/service-groups' },
+  { method: 'PUT', url: `/api/service-groups/${ID}` },
+  { method: 'DELETE', url: `/api/service-groups/${ID}` },
+  { method: 'POST', url: '/api/service-groups/reorder' },
+  { method: 'POST', url: `/api/service-groups/${ID}/services/reorder` },
+  { method: 'POST', url: '/api/services' },
+  { method: 'PUT', url: `/api/services/${ID}` },
+  { method: 'DELETE', url: `/api/services/${ID}` },
+  { method: 'GET', url: '/api/notifications/channels' },
+  { method: 'POST', url: '/api/notifications/channels' },
+  { method: 'PUT', url: `/api/notifications/channels/${ID}` },
+  { method: 'DELETE', url: `/api/notifications/channels/${ID}` },
+  { method: 'POST', url: `/api/notifications/channels/${ID}/test` },
+  { method: 'GET', url: '/api/notifications/log' },
+] as const;
+
+describe('role-based access: later admin routes', () => {
+  it('a technician gets 403 FORBIDDEN on every one', async () => {
+    const cookie = await signInCookie(app, 'tech@bayview.local');
+    for (const route of laterAdminRoutes) {
+      const res = await app.inject({ ...route, payload: {}, headers: { ...csrf, cookie } });
+      expect(res.statusCode, `${route.method} ${route.url}`).toBe(403);
+      expect(apiErrorSchema.parse(res.json()).error.code).toBe('FORBIDDEN');
+    }
+  });
+
+  it('an anonymous request gets 401 on every one', async () => {
+    for (const route of laterAdminRoutes) {
+      const res = await app.inject({ ...route, payload: {}, headers: csrf });
+      expect(res.statusCode, `${route.method} ${route.url}`).toBe(401);
+    }
+  });
+});
