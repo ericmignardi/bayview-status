@@ -117,7 +117,7 @@ export function TypeFields({
             value={str('url')}
             onChange={set('url')}
             errors={err('url')}
-            placeholder="https://helpdesk.bayview.local/login"
+            placeholder="https://helpdesk.bayview.internal/login"
           />
           <div className="field">
             <span className="lbl" id="http-method">
@@ -176,7 +176,7 @@ export function TypeFields({
             value={str('host')}
             onChange={set('host')}
             errors={err('host')}
-            placeholder="dc01.bayview.local"
+            placeholder="dc01.bayview.internal"
           />
           <Field
             label="Port"
@@ -199,7 +199,7 @@ export function TypeFields({
               value={str('name')}
               onChange={set('name')}
               errors={err('name')}
-              placeholder="dc01.bayview.local"
+              placeholder="dc01.bayview.internal"
             />
             <SelectField
               label="Record type"
@@ -241,7 +241,7 @@ export function TypeFields({
             onChange={set('url')}
             errors={err('url')}
             hint="Use ldaps:// and port 636 for TLS."
-            placeholder="ldaps://dc01.bayview.local:636"
+            placeholder="ldaps://dc01.bayview.internal:636"
           />
           <Field
             label="Bind DN"
@@ -249,7 +249,7 @@ export function TypeFields({
             value={str('bindDn')}
             onChange={set('bindDn')}
             errors={err('bindDn')}
-            placeholder="CN=svc-status,OU=Service Accounts,DC=bayview,DC=local"
+            placeholder="CN=svc-status,OU=Service Accounts,DC=bayview,DC=internal"
           />
           <Field
             label="Bind password"

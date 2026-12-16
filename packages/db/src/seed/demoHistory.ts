@@ -41,13 +41,13 @@ export const DEMO_MONITORS = [
   },
   {
     key: 'dns-dc01',
-    name: 'DNS dc01.bayview.local on DC01',
+    name: 'DNS dc01.bayview.internal on DC01',
     service: 'Network & DNS',
     latency: [3, 9],
   },
   {
     key: 'dns-helpdesk',
-    name: 'DNS helpdesk.bayview.local on DC01',
+    name: 'DNS helpdesk.bayview.internal on DC01',
     service: 'Network & DNS',
     latency: [3, 9],
   },

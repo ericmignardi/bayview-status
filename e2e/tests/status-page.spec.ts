@@ -7,8 +7,8 @@ import { expect, test, type Page } from '@playwright/test';
 const INTERNAL_NAMES = [
   'LDAPS bind on DC01',
   'Global catalog (TCP 3269) on DC01',
-  'DNS dc01.bayview.local on DC01',
-  'DNS helpdesk.bayview.local on DC01',
+  'DNS dc01.bayview.internal on DC01',
+  'DNS helpdesk.bayview.internal on DC01',
   'osTicket login page',
   'Snipe-IT login page',
   'Ping FW01 WAN',
@@ -21,7 +21,7 @@ const INTERNAL_NAMES = [
 
 /** Hostnames, IPs, raw errors and staff-only wording. */
 const INTERNAL_PATTERNS = [
-  /bayview\.local/i,
+  /bayview\.(local|internal)/i,
   /\bDC01\b/,
   /\bFW01\b/,
   /\b10\.10\.\d{1,3}\.\d{1,3}\b/,

@@ -128,7 +128,7 @@ describe('buildDemoPlan: incidents', () => {
     const publicText = plan.incidents
       .flatMap((i) => i.updates.filter((u) => u.isPublic).map((u) => u.message))
       .join('\n');
-    for (const internal of ['DC01', 'FW01', '10.10.', 'bayview.local', 'osTicket', 'ECONN']) {
+    for (const internal of ['DC01', 'FW01', '10.10.', 'bayview.internal', 'osTicket', 'ECONN']) {
       expect(publicText).not.toContain(internal);
     }
     for (const m of DEMO_MONITORS) expect(publicText).not.toContain(m.name);
